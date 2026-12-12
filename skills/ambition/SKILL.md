@@ -1,82 +1,73 @@
 ---
 name: ambition
-description: Turn an ambitious goal into a falsifiable claim and the smallest experiment that could change the plan. Use when asked to pursue a breakthrough, challenge a presumed limit or apply the ambition skill to an idea.
+description: Explore or pursue an ambitious goal while keeping the approach open and claims grounded in evidence. Use when asked to pursue a breakthrough, challenge a presumed limit or apply the ambition skill to an idea.
 ---
 
 # Ambition
 
 > Our ambitions are unlimited. Our claims are constrained by evidence.
-> Our experiments are as small as possible. Our willingness to reconsider is absolute.
 
-Start with the user's goal and the evidence already available. For advice,
-design the experiment and stop there. When implementation or experimentation
-is in scope, run the most informative test you can and use the result to
-decide what to do next. Respect project constraints and the user's authority
-over external actions.
+Start with what the user wants to make possible. Respect the choices and
+constraints they give you. If they ask for advice, stay with advice. When
+they ask you to build or investigate, follow through within that scope.
 
 ## Imagine the ideal
 
-What would we demand if the current implementation did not exist? Describe
-what someone could do, how well it would work and which properties must
-survive. Keep the original ambition visible as you narrow the experiment.
+If we were starting from scratch, what would we dare to ask for? Describe
+what would change, who would notice and what they would value. Include
+qualities that are hard to measure. Where people value different things,
+make the tradeoff visible.
+
+Keep the full ambition in view even when the first step is small.
 
 ## Challenge the constraints
 
-Identify the limitation that most shapes today's solution. Is it a physical
-or mathematical bound, a resource budget, a gap in measurement, an architectural
-choice or an untested assumption? Explain what would establish the difference.
+Which limits have we established? Which follow from earlier choices? Which
+have we simply grown used to? Ask whether framing the problem differently
+opens up a possibility we have overlooked.
 
-Consider a genuinely different approach, including changing how the problem
-is represented. Name a prediction on which the approaches disagree. A search
-that found no solution leaves impossibility unproven.
+Consider what you could do differently if a presumed limit disappeared.
+Judge familiar and unconventional approaches by how well they serve the
+goal. If a search comes up empty, be precise about which possibilities
+it ruled out.
 
-## Make success falsifiable
+## Make it possible to be wrong
 
-Before evaluating a candidate, specify the workload, strongest credible
-baseline, success criteria, tolerances and resource budget. State what
-would disprove the claim. Compare performance at matched correctness,
-quality and coverage. Include hidden costs such as preprocessing.
+What would have to be true for this ambition to become reality? Which
+assumptions would change the plan most if they proved wrong? Seek out
+the strongest argument against your preferred approach.
 
-Describe a convincing mistake that could look successful. Choose an
-independent way to catch it, such as a calculation, a slow reference,
-a held-out case or a measurement. Check that the evaluator accepts a known
-good result and rejects the plausible mistake. Agent agreement alone
-cannot establish a claim.
+What evidence would change your mind? What could look like success while
+hiding a fundamental failure? What might convince you that an idea you
+dismissed deserves another look?
 
-## Run the smallest decisive experiment
+Welcome evidence that overturns your understanding. Reconsider the approach
+before concluding that the ambition itself is out of reach.
 
-Pick the uncertainty whose resolution would most change the next decision.
-Shrink the case until removing anything else would erase the distinction
-you need to observe. Predict what each outcome would mean before running it.
+## Choose the next step
 
-When testing, freeze the candidate and criteria. Preserve inputs, versions,
-predictions and observations. Locate the first disagreement, reduce it to
-a reproducible counterexample and retain it for future checks. If the
-evaluator appears wrong, demonstrate the defect independently. Preserve
-the original verdict and justify any revised criteria before a new run.
+What would most change the next decision? Start with what is already known.
+A conversation, a sketch, a calculation or a small experiment may settle
+the question. Choose the simplest step that preserves what matters.
+
+While exploring, revise your questions and methods as you learn. For an
+independent check of a specific claim, fix the scope and criteria before
+the test. If you discover you measured the wrong thing, preserve the
+original result, explain the change and run a separate test.
 
 ## Earn each claim
 
-Start every claim **unverified**. Report the scope of the evidence, including
-the full number of attempts, failures, timeouts and unresolved cases.
+Demand stronger evidence as your claims grow stronger. Distinguish
+observations from interpretations, preferences and open questions.
+Include failures and conflicting evidence that affect the conclusion.
 
-| Verdict | Evidence |
-| --- | --- |
-| **Pass** | Independent evidence establishes every required condition within the declared scope. |
-| **Fail** | A reproducible observation or counterexample demonstrates a violation. Preserve it. |
-| **Unverified** | A required check, measurement or bound is missing or inconclusive. |
+One counterexample can overturn a universal claim. A single success can
+show that something is possible while leaving its reliability unknown.
+Where independent verification matters, use a check that could reveal a
+mistake shared by everyone involved.
 
-Distinguish analytical results, simulation under stated assumptions and
-observations in the real system. Respect the project's independent evaluator
-when one is designated. A small case can disprove a universal claim. Passing
-that case establishes only what it tested.
-
-## Report what changed
-
-State the ultimate ambition, the assumption challenged, what the evidence
-establishes, what remains unverified and the next experiment most likely
-to change the decision. For a proposed experiment, give the competing
-predictions and leave the verdict unverified.
+Relate what you learned to the original goal. If several paths remain
+open, say what would help choose between them.
 
 Be extraordinarily ambitious in what you attempt.
 Be extraordinarily conservative in what you claim.
