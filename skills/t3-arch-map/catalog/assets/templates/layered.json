@@ -1,0 +1,47 @@
+{
+  "type": "layered",
+  "about": {"when":"there is a rule about direction, such as \"the screen never talks to the database\".","what":"each row is a layer with a name, and every arrow points down. An arrow that points up, or skips a layer, is a finding."},
+  "kinds": {
+    "sync": {"label":"call that waits for an answer","style":"ink"},
+    "async": {"label":"event, the sender does not wait","style":"accent"}
+  },
+  "views": [
+    {
+      "id": "layers",
+      "title": "Beacon in layers",
+      "cols": 3,
+      "intro": "A part may call the layer below it, never the layer above.",
+      "zones": [
+        {"label":"Experience","col":0,"row":0,"cols":3},
+        {"label":"Services","col":0,"row":1,"cols":3},
+        {"label":"Data and messaging","col":0,"row":2,"cols":3},
+        {"label":"Site","col":0,"row":3,"cols":3}
+      ],
+      "nodes": [
+        {"id":"portal","col":1,"row":0,"label":"Customer portal","kind":"own","tech":"Web app","desc":"Where customers request and follow passes.","info":["The only screen customers use. It holds no data of its own."],"refs":["portal/src/app.tsx:12"]},
+        {"id":"api","col":0,"row":1,"label":"Booking API","kind":"own","tech":"HTTP service","desc":"Accepts and checks booking requests.","info":["Checks each request and stores it. It never plans a pass itself."],"refs":["booking/src/routes.ts:20-64"]},
+        {"id":"sched","col":2,"row":1,"label":"Scheduler","kind":"own","tech":"Worker","desc":"Turns requests into passes that do not clash.","info":["Runs every minute. It finds a free antenna window for each open request."],"refs":["scheduler/src/plan.ts:31"]},
+        {"id":"store","col":0,"row":2,"label":"Pass store","kind":"data","tech":"SQL database","desc":"Bookings, passes and their state.","info":["The one place that knows the state of every booking and pass."],"refs":["db/schema.sql:1-80"]},
+        {"id":"bus","col":2,"row":2,"label":"Event bus","kind":"own","tech":"Message queue","desc":"Carries pass events to the sites.","info":["Holds events until a site picks them up, so a site can be offline for a while."],"refs":["infra/bus.tf:8"]},
+        {"id":"agent","col":2,"row":3,"label":"Site agent","kind":"own","tech":"Service at each site","desc":"Runs the pass on site hardware.","info":["One per ground site. It keeps the next 24 hours of passes on local disk."],"refs":["agent/src/main.rs:40"]}
+      ],
+      "edges": [
+        {"from":"portal","to":"api","kind":"sync","label":"requests","info":["The portal talks to nothing else."],"refs":["portal/src/api.ts:18"]},
+        {"from":"api","to":"store","kind":"sync","label":"bookings","info":["Reads and writes its own table."],"refs":["booking/src/routes.ts:41"]},
+        {"from":"sched","to":"store","kind":"sync","label":"passes","info":["Reads bookings, writes passes."],"refs":["scheduler/src/plan.ts:31"]},
+        {"from":"sched","to":"bus","kind":"async","label":"events","info":["Publishes what it planned."],"refs":["scheduler/src/publish.ts:12"]},
+        {"from":"bus","to":"agent","kind":"async","label":"site events","info":["Each site takes its own."],"refs":["agent/src/subscribe.rs:22"]}
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "id": "layered",
+      "title": "Layers: who may call whom",
+      "subLabel": "Layers",
+      "blocks": [
+        {"type":"view","view":"layers"}
+      ]
+    }
+  ]
+}

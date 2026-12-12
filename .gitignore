@@ -2,3 +2,6 @@ __pycache__/
 *.py[cod]
 docs/arch.html
 .DS_Store
+docs/example.html
+docs/catalog.html
+docs/catalog.check.html

@@ -65,6 +65,7 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [catch-up](skills/catch-up/SKILL.md) | Reconcile a thread with current code and summarize the next decision, read-only. |
 | [takeover](skills/takeover/SKILL.md) | Continue another contributor's work while preserving authorship and edits. |
 | [council](skills/council/SKILL.md) | Request a separate multi-provider review or design discussion. |
+| [t3-arch-map](skills/t3-arch-map/SKILL.md) | Draw architecture maps, sequence flows and a catalog of 31 interactive views in T3 Code. |
 | [delusional](skills/delusional/SKILL.md) | Generate 30 ambitious one-line challenges for a problem or codebase. |
 
 ### Two MRs, one fast-forward target
@@ -88,14 +89,30 @@ The helper reports GitLab state. It never grants approval, posts comments or mer
 
 ## Development
 
-Run the offline tests and regenerate both GitHub diagrams from the same [T3 architecture data](docs/arch.json). The diagrams use repository-relative evidence and render on GitHub without a plugin.
+Use Node.js for the architecture tests. Run the offline tests and regenerate both GitHub diagrams from the same [T3 architecture data](docs/arch.json). The diagrams use repository-relative evidence and render on GitHub without a plugin.
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 scripts/render_docs.py
 ```
 
-With `t3-arch-map` available separately, its builder can also open the same data in T3 Code.
+### Render an architecture map
+
+The [map skill](skills/t3-arch-map/SKILL.md) includes both renderers. In T3 Code, try “Arch, show how this MR reaches GitLab CI” for a compact view, or “Show the architecture drawing catalog” to explore the 31 templates. The examples use a fictional system. Actual maps use references to the project you are working on.
+
+The builders use Node.js with no additional packages. From the repository root, build the interactive version of the README diagrams, a compact example, or the complete catalog.
+
+```sh
+node skills/t3-arch-map/scripts/build.mjs docs/arch.json docs/arch.html
+node skills/t3-arch-map/scripts/build.mjs --example docs/example.html
+node skills/t3-arch-map/scripts/build.mjs --catalog docs/catalog.html
+```
+
+Use T3 Code’s HTML preview and inline renderer to display the output. For your own data, see the [compact schema](skills/t3-arch-map/references/schema.md). For a custom tabbed view use the [catalog guide](skills/t3-arch-map/catalog/guide.md), [drawing types](skills/t3-arch-map/catalog/references/types.md) and [extended schema](skills/t3-arch-map/catalog/references/schema.md). The extended builder accepts `map.json` and can also generate a stacked preview.
+
+```sh
+node skills/t3-arch-map/catalog/scripts/build.mjs map.json map.html --check
+```
 
 ## Credits
 

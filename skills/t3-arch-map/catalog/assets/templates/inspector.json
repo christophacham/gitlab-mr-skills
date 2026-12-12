@@ -1,0 +1,36 @@
+{
+  "type": "inspector",
+  "about": {"when":"people argue about what a record means, or a bug comes down to which key joins what.","what":"boxes list real field names, and each arrow is labelled with the key it joins on. Click a box for what the record means."},
+  "kinds": {
+    "key": {"label":"refers to, by this key","style":"ink"}
+  },
+  "views": [
+    {
+      "id": "records",
+      "title": "The records behind a pass",
+      "cols": 3,
+      "intro": "The rows Beacon stores, and the keys that join them.",
+      "nodes": [
+        {"id":"booking","col":0,"row":0,"label":"Booking","kind":"data","info":["What the customer asked for. One row per request."],"refs":["db/schema.sql:4-18"],"fields":["id","customer_id","satellite_id","window_start","window_end","state"]},
+        {"id":"pass","col":2,"row":0,"label":"Pass","kind":"hl","info":["What Beacon planned: one antenna, one time window. A booking has at most one live pass."],"refs":["db/schema.sql:20-36"],"fields":["id","booking_id","site_id","rise_at","set_at","state"]},
+        {"id":"pevent","col":0,"row":1,"label":"PassEvent","kind":"data","info":["Everything that happened to a pass, in order. Never updated, only added to."],"refs":["db/schema.sql:38-46"],"fields":["pass_id","type","at"]},
+        {"id":"site","col":2,"row":1,"label":"Site","kind":"data","info":["A ground site and its antenna."],"refs":["db/schema.sql:48-55"],"fields":["id","name","antenna_id"]}
+      ],
+      "edges": [
+        {"from":"pass","to":"booking","kind":"key","label":"booking_id","info":["Each pass belongs to exactly one booking."],"refs":["db/schema.sql:22"]},
+        {"from":"pass","to":"site","kind":"key","label":"site_id","info":["The site whose antenna runs the pass."],"refs":["db/schema.sql:23"]},
+        {"from":"pevent","to":"pass","kind":"key","label":"pass_id","info":["Many events per pass."],"refs":["db/schema.sql:39"]}
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "id": "inspector",
+      "title": "Record inspector: the fields and the join keys",
+      "subLabel": "Records",
+      "blocks": [
+        {"type":"view","view":"records"}
+      ]
+    }
+  ]
+}

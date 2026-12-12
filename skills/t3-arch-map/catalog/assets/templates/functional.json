@@ -1,0 +1,62 @@
+{
+  "type": "functional",
+  "about": {"when":"you must show that everything the system has to do is done by some part, and owned by some team.","what":"the list starts from functions, not from boxes. Each function is allocated to one part and one team. A function with no part is a gap, a part with no function is waste."},
+  "kinds": {
+    "sync": {"label":"call that waits for an answer","style":"ink"},
+    "async": {"label":"event, the sender does not wait","style":"accent"}
+  },
+  "views": [
+    {
+      "id": "beacon",
+      "title": "Beacon containers",
+      "subLabel": "C2 Containers",
+      "cols": 3,
+      "intro": "The parts of Beacon that run on their own, and what passes between them.",
+      "nodes": [
+        {"id":"portal","col":0,"row":0,"label":"Customer portal","kind":"own","tech":"Web app","desc":"Where customers request and follow passes.","info":["The only screen customers use. It holds no data of its own."],"refs":["portal/src/app.tsx:12"]},
+        {"id":"api","col":1,"row":0,"label":"Booking API","kind":"own","tech":"HTTP service","desc":"Accepts and checks booking requests.","info":["Checks each request and stores it. It never plans a pass itself."],"refs":["booking/src/routes.ts:20-64"]},
+        {"id":"billing","col":2,"row":0,"label":"Billing system","kind":"ext","tech":"External API","desc":"Invoices completed passes.","info":["Run by the finance department, outside this team."],"refs":["booking/src/billing.ts:14"]},
+        {"id":"store","col":0,"row":1,"label":"Pass store","kind":"data","tech":"SQL database","desc":"Bookings, passes and their state.","info":["The one place that knows the state of every booking and pass."],"refs":["db/schema.sql:1-80"]},
+        {"id":"sched","col":1,"row":1,"label":"Scheduler","kind":"own","tech":"Worker","desc":"Turns requests into passes that do not clash.","info":["Runs every minute. It finds a free antenna window for each open request."],"refs":["scheduler/src/plan.ts:31"]},
+        {"id":"orbit","col":2,"row":1,"label":"Orbit data provider","kind":"ext","tech":"External API","desc":"Says where each satellite will be.","info":["A paid outside service. Each lookup costs money."],"refs":["scheduler/src/orbit.ts:9"]},
+        {"id":"bus","col":1,"row":2,"label":"Event bus","kind":"own","tech":"Message queue","desc":"Carries pass events to the sites.","info":["Holds events until a site picks them up, so a site can be offline for a while."],"refs":["infra/bus.tf:8"]},
+        {"id":"agent","col":2,"row":2,"label":"Site agent","kind":"own","tech":"Service at each site","desc":"Runs the pass on site hardware.","info":["One per ground site. It keeps the next 24 hours of passes on local disk."],"refs":["agent/src/main.rs:40"]},
+        {"id":"ant","col":2,"row":3,"label":"Antenna controller","kind":"ext","tech":"Vendor device","desc":"Points the dish and reports status.","info":["Bought hardware. Beacon can command it but cannot change it."],"refs":["agent/src/antenna.rs:15"]}
+      ],
+      "edges": [
+        {"from":"portal","to":"api","kind":"sync","info":["The portal sends each booking request and waits for accepted or rejected."],"refs":["portal/src/api.ts:18"],"id":"e-book"},
+        {"from":"api","to":"store","kind":"sync","label":"saves request","info":["The API writes the request as a booking in state `requested`."],"refs":["booking/src/routes.ts:41"],"id":"e-save"},
+        {"from":"api","to":"billing","kind":"async","info":["When a pass completes, the API reports it for invoicing. Nothing waits for the answer."],"refs":["booking/src/billing.ts:14"],"id":"e-bill"},
+        {"from":"sched","to":"store","kind":"sync","info":["The Scheduler reads open requests and writes planned passes."],"refs":["scheduler/src/plan.ts:31"],"id":"e-plan"},
+        {"from":"sched","to":"orbit","kind":"sync","info":["For each request the Scheduler asks when the satellite is above each site."],"refs":["scheduler/src/orbit.ts:9"],"id":"e-orbit"},
+        {"from":"sched","to":"bus","kind":"async","label":"pass planned","info":["Each planned pass is published as a `pass.planned` event."],"refs":["scheduler/src/publish.ts:12"],"id":"e-pub"},
+        {"from":"bus","to":"agent","kind":"async","info":["Each site agent subscribes to the events for its own site."],"refs":["agent/src/subscribe.rs:22"],"id":"e-sub"},
+        {"from":"agent","to":"ant","kind":"sync","label":"points the dish","info":["The agent sends pointing commands and reads status once a second."],"refs":["agent/src/antenna.rs:15"],"id":"e-point"}
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "id": "functional",
+      "title": "Functional architecture: which function lives where",
+      "subLabel": "Functional",
+      "blocks": [
+        {"type":"view","view":"beacon"},
+        {
+          "type": "table",
+          "title": "Function allocation",
+          "cols": ["Function","Done by","Team"],
+          "rows": [
+            {"cells":["Take and check bookings","Booking API","Booking"],"tag":"Booking","marks":{"api":"hl","e-book":"hl","e-save":"hl"},"only":true,"refs":["booking/src/routes.ts:20-64"]},
+            {"cells":["Show pass status","Customer portal","Booking"],"tag":"Booking","marks":{"portal":"hl"},"only":true,"refs":["portal/src/status.tsx:9"]},
+            {"cells":["Work out when a satellite is visible","Scheduler","Scheduling"],"tag":"Scheduling","marks":{"sched":"hl","e-orbit":"hl","orbit":"hl"},"only":true,"refs":["scheduler/src/orbit.ts:30"]},
+            {"cells":["Resolve conflicts between passes","Scheduler","Scheduling"],"tag":"Scheduling","marks":{"sched":"hl","e-plan":"hl"},"only":true,"refs":["scheduler/src/solve.ts:22-90"]},
+            {"cells":["Deliver plans to sites","Event bus","Scheduling"],"tag":"Scheduling","marks":{"bus":"hl","e-pub":"hl","e-sub":"hl"},"only":true,"refs":["infra/bus.tf:8"]},
+            {"cells":["Drive the antenna","Site agent","Site"],"tag":"Site","marks":{"agent":"hl","e-point":"hl","ant":"hl"},"only":true,"refs":["agent/src/track.rs:30"]},
+            {"cells":["Tell the customer a pass was moved",{"text":"nobody","tone":"bad"},{"text":"none","tone":"bad"}],"tag":"Gap","info":["A replanned pass changes time and no part tells the customer. Found by walking the function list."],"refs":["?no code found for it"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

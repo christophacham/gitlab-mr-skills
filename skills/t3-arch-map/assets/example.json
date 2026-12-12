@@ -1,0 +1,157 @@
+{
+  "diagrams": [
+    {
+      "type": "map",
+      "title": "System map",
+      "subtitle": "Booking is decoupled from planning via Pass Store; sites run offline via Event Bus + local cache.",
+      "cols": 3,
+      "zones": [
+        {
+          "label": "BEACON CLOUD",
+          "col": 0,
+          "row": 0,
+          "cols": 2,
+          "rows": 3
+        },
+        {
+          "label": "GROUND SITE (×N)",
+          "col": 0,
+          "row": 3,
+          "cols": 2,
+          "rows": 1,
+          "note": "One agent per ground station. Keeps next 24h on local disk so passes keep running if Cloud is unreachable."
+        }
+      ],
+      "colLabels": {
+        "2": "EXTERNAL"
+      },
+      "nodes": [
+        {
+          "id": "portal",
+          "col": 0,
+          "row": 0,
+          "label": "Customer Portal",
+          "sub": "Web app · stateless",
+          "note": "Web UI for requesting and tracking passes. Holds no state of its own.",
+          "ref": "portal/src/app.tsx:12"
+        },
+        {
+          "id": "api",
+          "col": 1,
+          "row": 0,
+          "label": "Booking API",
+          "sub": "HTTP · validates & bills",
+          "note": "Validates requests and writes bookings; never schedules passes directly.",
+          "ref": "booking/src/routes.ts:20-64"
+        },
+        {
+          "id": "billing",
+          "col": 2,
+          "row": 0,
+          "kind": "ext",
+          "label": "Billing System",
+          "sub": "Finance API · external",
+          "note": "External finance service; receives fire-and-forget completed pass events.",
+          "ref": "booking/src/billing.ts:14"
+        },
+        {
+          "id": "store",
+          "col": 0,
+          "row": 1,
+          "kind": "data",
+          "label": "Pass Store",
+          "sub": "SQL DB · source of truth",
+          "note": "Single source of truth for bookings, passes, and state transitions.",
+          "ref": "db/schema.sql:1-80"
+        },
+        {
+          "id": "sched",
+          "col": 1,
+          "row": 1,
+          "kind": "focal",
+          "label": "Scheduler",
+          "sub": "Worker · runs every 1m",
+          "note": "Wakes every minute; queries Orbit Provider and assigns conflict-free windows.",
+          "ref": "scheduler/src/plan.ts:31"
+        },
+        {
+          "id": "orbit",
+          "col": 2,
+          "row": 1,
+          "kind": "ext",
+          "label": "Orbit Provider",
+          "sub": "Paid API · per lookup",
+          "note": "Paid external API queried per request & site (~40k lookups/mo, single SPOF).",
+          "ref": "scheduler/src/orbit.ts:9"
+        },
+        {
+          "id": "bus",
+          "col": 1,
+          "row": 2,
+          "label": "Event Bus",
+          "sub": "Message queue · 7d TTL",
+          "note": "Retains pass events for 7 days so ground sites catch up after outages.",
+          "ref": "infra/bus.tf:8"
+        },
+        {
+          "id": "agent",
+          "col": 1,
+          "row": 3,
+          "label": "Site Agent",
+          "sub": "Rust daemon · 24h disk",
+          "note": "Subscribes to site events, persists 24h schedule on disk, drives antenna.",
+          "ref": "agent/src/main.rs:40"
+        },
+        {
+          "id": "ant",
+          "col": 2,
+          "row": 3,
+          "kind": "ext",
+          "label": "Antenna HW",
+          "sub": "Vendor controller",
+          "note": "Vendor hardware commanded at 1Hz during satellite rise-to-set window.",
+          "ref": "agent/src/antenna.rs:15"
+        }
+      ],
+      "edges": [
+        { "from": "portal", "to": "api", "kind": "sync", "label": "book pass", "ref": "portal/src/api.ts:18" },
+        { "from": "api", "to": "billing", "kind": "async", "label": "invoice", "ref": "booking/src/billing.ts:14" },
+        { "from": "api", "to": "store", "kind": "sync", "label": "save requested", "ref": "booking/src/routes.ts:41" },
+        { "from": "sched", "to": "store", "kind": "sync", "both": true, "label": "poll / save", "ref": "scheduler/src/plan.ts:31" },
+        { "from": "sched", "to": "orbit", "kind": "sync", "label": "orbit lookup", "ref": "scheduler/src/orbit.ts:9" },
+        { "from": "sched", "to": "bus", "kind": "async", "label": "pass.planned", "ref": "scheduler/src/publish.ts:12" },
+        { "from": "bus", "to": "agent", "kind": "async", "both": true, "label": "7d queue · planned / completed", "ref": "agent/src/subscribe.rs:22" },
+        { "from": "agent", "to": "ant", "kind": "sync", "label": "point 1Hz", "ref": "agent/src/antenna.rs:15" }
+      ]
+    },
+    {
+      "type": "flow",
+      "title": "End-to-end booking flow",
+      "subtitle": "Three timing boundaries: instant HTTP accept, 1-minute batch planning, offline-tolerant site execution.",
+      "parts": [
+        { "id": "portal", "label": "Portal" },
+        { "id": "api", "label": "Booking API" },
+        { "id": "store", "label": "Pass Store", "kind": "data" },
+        { "id": "sched", "label": "Scheduler", "kind": "focal" },
+        { "id": "bus", "label": "Event Bus" },
+        { "id": "agent", "label": "Site Agent" }
+      ],
+      "phases": [
+        { "label": "1 · SYNC REQUEST", "meta": "customer does not wait for planning", "fromStep": 1, "toStep": 3 },
+        { "label": "2 · ASYNC SCHEDULING", "meta": "cron · every 1 min", "fromStep": 4, "toStep": 7 },
+        { "label": "3 · SITE EXECUTION", "meta": "queued 7d · cached 24h at site", "fromStep": 8, "toStep": 9 }
+      ],
+      "steps": [
+        { "from": "portal", "to": "api", "label": "request pass", "note": "Sends satellite ID, earliest/latest window, and minimum pass duration.", "ref": "portal/src/api.ts:18" },
+        { "from": "api", "to": "store", "label": "save requested", "note": "Inserts one booking row with status = requested.", "ref": "booking/src/routes.ts:41" },
+        { "from": "api", "to": "portal", "kind": "return", "label": "202 accepted", "note": "Returns immediately while Scheduler picks a slot asynchronously.", "ref": "booking/src/routes.ts:58" },
+        { "from": "sched", "to": "store", "label": "poll open (≤200)", "note": "Polls oldest open requests, up to 200 per minute tick.", "ref": "scheduler/src/intake.ts:10" },
+        { "from": "sched", "to": "sched", "label": "query Orbit API & solve conflicts", "note": "Calls Orbit Provider for visibility windows, then resolves antenna conflicts.", "ref": "scheduler/src/solve.ts:22-90" },
+        { "from": "sched", "to": "store", "label": "save planned pass", "note": "Commits booking + planned pass in a single SQL transaction.", "ref": "scheduler/src/plan.ts:52" },
+        { "from": "sched", "to": "bus", "kind": "async", "label": "pass.planned", "note": "Publishes pass.planned addressed to the chosen ground site.", "ref": "scheduler/src/publish.ts:12" },
+        { "from": "bus", "to": "agent", "kind": "async", "label": "deliver to site", "note": "Site pulls its events and writes the schedule locally; runs dish at rise_at.", "ref": "agent/src/subscribe.rs:22" },
+        { "from": "agent", "to": "bus", "kind": "async", "label": "pass.completed", "note": "After pass ends, reports tracked minutes & recording path for invoicing.", "ref": "agent/src/report.rs:9" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "type": "c4",
+  "about": {"when":"someone is new to the system, or the question is \"what is this and how does it fit in\".","what":"the same system at fixed zoom levels. Context shows it as one box among its users and neighbours. Containers shows what runs on its own. Components opens one container. In a real map each level is its own tab, as in `_map.json`."},
+  "kinds": {
+    "sync": {"label":"call that waits for an answer","style":"ink"},
+    "async": {"label":"event, the sender does not wait","style":"accent"}
+  },
+  "views": [
+    {
+      "id": "c4-c1",
+      "title": "Beacon and its surroundings",
+      "subLabel": "C1 Context",
+      "cols": 3,
+      "intro": "Beacon as one box: who uses it and what it leans on.",
+      "nodes": [
+        {"id":"customer","col":1,"row":0,"label":"Customer","kind":"person","desc":"Books antenna time for a satellite.","info":["A satellite operator who needs contact time with a spacecraft."],"refs":["docs/overview.md:3"]},
+        {"id":"beacon","col":1,"row":1,"label":"Beacon","kind":"focus","info":["The system this map is about."],"refs":["docs/overview.md:1-20"],"tech":"Antenna booking system","desc":"Sells contact time on ground antennas."},
+        {"id":"orbit","col":0,"row":2,"label":"Orbit data provider","kind":"ext","tech":"External API","desc":"Says where each satellite will be.","info":["A paid outside service. Each lookup costs money."],"refs":["scheduler/src/orbit.ts:9"]},
+        {"id":"billing","col":1,"row":2,"label":"Billing system","kind":"ext","tech":"External API","desc":"Invoices completed passes.","info":["Run by the finance department, outside this team."],"refs":["booking/src/billing.ts:14"]},
+        {"id":"ant","col":2,"row":2,"label":"Antenna controller","kind":"ext","tech":"Vendor device","desc":"Points the dish and reports status.","info":["Bought hardware. Beacon can command it but cannot change it."],"refs":["agent/src/antenna.rs:15"]}
+      ],
+      "edges": [
+        {"from":"customer","to":"beacon","kind":"sync","label":"books passes","info":["Through the portal, in a browser."],"refs":["portal/src/app.tsx:12"]},
+        {"from":"beacon","to":"orbit","kind":"sync","label":"asks where\nsatellites are","info":["One lookup per request and site."],"refs":["scheduler/src/orbit.ts:9"]},
+        {"from":"beacon","to":"billing","kind":"async","label":"reports\nfinished passes","info":["Once per completed pass."],"refs":["booking/src/billing.ts:14"]},
+        {"from":"beacon","to":"ant","kind":"sync","label":"points\nthe dish","info":["Through the site agent."],"refs":["agent/src/antenna.rs:15"]}
+      ]
+    },
+    {
+      "id": "beacon",
+      "title": "Beacon containers",
+      "subLabel": "C2 Containers",
+      "cols": 3,
+      "intro": "The parts of Beacon that run on their own, and what passes between them.",
+      "nodes": [
+        {"id":"portal","col":0,"row":0,"label":"Customer portal","kind":"own","tech":"Web app","desc":"Where customers request and follow passes.","info":["The only screen customers use. It holds no data of its own."],"refs":["portal/src/app.tsx:12"]},
+        {"id":"api","col":1,"row":0,"label":"Booking API","kind":"own","tech":"HTTP service","desc":"Accepts and checks booking requests.","info":["Checks each request and stores it. It never plans a pass itself."],"refs":["booking/src/routes.ts:20-64"]},
+        {"id":"billing","col":2,"row":0,"label":"Billing system","kind":"ext","tech":"External API","desc":"Invoices completed passes.","info":["Run by the finance department, outside this team."],"refs":["booking/src/billing.ts:14"]},
+        {"id":"store","col":0,"row":1,"label":"Pass store","kind":"data","tech":"SQL database","desc":"Bookings, passes and their state.","info":["The one place that knows the state of every booking and pass."],"refs":["db/schema.sql:1-80"]},
+        {"id":"sched","col":1,"row":1,"label":"Scheduler","kind":"own","tech":"Worker","desc":"Turns requests into passes that do not clash.","info":["Runs every minute. It finds a free antenna window for each open request."],"refs":["scheduler/src/plan.ts:31"]},
+        {"id":"orbit","col":2,"row":1,"label":"Orbit data provider","kind":"ext","tech":"External API","desc":"Says where each satellite will be.","info":["A paid outside service. Each lookup costs money."],"refs":["scheduler/src/orbit.ts:9"]},
+        {"id":"bus","col":1,"row":2,"label":"Event bus","kind":"own","tech":"Message queue","desc":"Carries pass events to the sites.","info":["Holds events until a site picks them up, so a site can be offline for a while."],"refs":["infra/bus.tf:8"]},
+        {"id":"agent","col":2,"row":2,"label":"Site agent","kind":"own","tech":"Service at each site","desc":"Runs the pass on site hardware.","info":["One per ground site. It keeps the next 24 hours of passes on local disk."],"refs":["agent/src/main.rs:40"]},
+        {"id":"ant","col":2,"row":3,"label":"Antenna controller","kind":"ext","tech":"Vendor device","desc":"Points the dish and reports status.","info":["Bought hardware. Beacon can command it but cannot change it."],"refs":["agent/src/antenna.rs:15"]}
+      ],
+      "edges": [
+        {"from":"portal","to":"api","kind":"sync","info":["The portal sends each booking request and waits for accepted or rejected."],"refs":["portal/src/api.ts:18"],"id":"e-book"},
+        {"from":"api","to":"store","kind":"sync","label":"saves request","info":["The API writes the request as a booking in state `requested`."],"refs":["booking/src/routes.ts:41"],"id":"e-save"},
+        {"from":"api","to":"billing","kind":"async","info":["When a pass completes, the API reports it for invoicing. Nothing waits for the answer."],"refs":["booking/src/billing.ts:14"],"id":"e-bill"},
+        {"from":"sched","to":"store","kind":"sync","info":["The Scheduler reads open requests and writes planned passes."],"refs":["scheduler/src/plan.ts:31"],"id":"e-plan"},
+        {"from":"sched","to":"orbit","kind":"sync","info":["For each request the Scheduler asks when the satellite is above each site."],"refs":["scheduler/src/orbit.ts:9"],"id":"e-orbit"},
+        {"from":"sched","to":"bus","kind":"async","label":"pass planned","info":["Each planned pass is published as a `pass.planned` event."],"refs":["scheduler/src/publish.ts:12"],"id":"e-pub"},
+        {"from":"bus","to":"agent","kind":"async","info":["Each site agent subscribes to the events for its own site."],"refs":["agent/src/subscribe.rs:22"],"id":"e-sub"},
+        {"from":"agent","to":"ant","kind":"sync","label":"points the dish","info":["The agent sends pointing commands and reads status once a second."],"refs":["agent/src/antenna.rs:15"],"id":"e-point"}
+      ]
+    },
+    {
+      "id": "c4-c3",
+      "title": "Inside the Scheduler",
+      "subLabel": "C3 Components",
+      "cols": 3,
+      "intro": "The steps the Scheduler takes for each open request.",
+      "nodes": [
+        {"id":"intake","col":1,"row":0,"label":"Request intake","kind":"own","info":["Request intake."],"refs":["scheduler/src/intake.ts:10"],"desc":"Loads open requests, oldest first."},
+        {"id":"vis","col":0,"row":1,"label":"Visibility calculator","kind":"own","info":["Visibility calculator."],"refs":["scheduler/src/orbit.ts:30"],"desc":"When is the satellite above each site?"},
+        {"id":"solver","col":2,"row":1,"label":"Conflict solver","kind":"hl","info":["The part that decides. Everything else feeds it or writes down its answer."],"refs":["scheduler/src/solve.ts:22-90"],"desc":"Picks one window that no other pass uses."},
+        {"id":"writer","col":1,"row":2,"label":"Plan writer","kind":"own","info":["Plan writer."],"refs":["scheduler/src/publish.ts:12"],"desc":"Saves the pass and publishes it."}
+      ],
+      "edges": [
+        {"from":"intake","to":"vis","kind":"sync","label":"each request","info":["One request at a time."],"refs":["scheduler/src/plan.ts:40"]},
+        {"from":"vis","to":"solver","kind":"sync","label":"candidate windows","info":["Usually three to six windows per day and site."],"refs":["scheduler/src/plan.ts:44"]},
+        {"from":"solver","to":"writer","kind":"sync","label":"chosen window","info":["Or nothing, if every window is taken."],"refs":["scheduler/src/plan.ts:52"]}
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "id": "c4",
+      "title": "C4 levels: zoom from the whole to the inside",
+      "subLabel": "C4 levels",
+      "blocks": [
+        {
+          "type": "view",
+          "views": ["c4-c1","beacon","c4-c3"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "type": "lanes",
+  "about": {"when":"handovers are the problem: work stalls between people, teams or systems.","what":"one row per actor. Every arrow that crosses a row border is a handover, and a place where things wait."},
+  "kinds": {
+    "sync": {"label":"call that waits for an answer","style":"ink"},
+    "async": {"label":"event, the sender does not wait","style":"accent"}
+  },
+  "views": [
+    {
+      "id": "lane-view",
+      "title": "One pass, by who acts",
+      "cols": 4,
+      "intro": "Each row is one actor. Read the numbers in order.",
+      "zones": [
+        {"label":"Customer","col":0,"row":0,"cols":4},
+        {"label":"Beacon cloud","col":0,"row":1,"cols":4},
+        {"label":"Ground site","col":0,"row":2,"cols":4}
+      ],
+      "nodes": [
+        {"id":"s1","col":0,"row":0,"label":"Request","kind":"own","info":["Asks for a pass."],"refs":["portal/src/app.tsx:40"],"num":"1","desc":"Asks for a pass."},
+        {"id":"s2","col":1,"row":1,"label":"Plan","kind":"own","info":["Finds a free window."],"refs":["scheduler/src/solve.ts:22"],"num":"2","desc":"Finds a free window."},
+        {"id":"s3","col":1,"row":2,"label":"Track","kind":"own","info":["Follows the satellite."],"refs":["agent/src/track.rs:30"],"num":"3","desc":"Follows the satellite."},
+        {"id":"s4","col":2,"row":2,"label":"Record","kind":"own","info":["Stores the signal."],"refs":["agent/src/record.rs:12"],"num":"4","desc":"Stores the signal."},
+        {"id":"s5","col":3,"row":1,"label":"Publish","kind":"own","info":["Marks it completed."],"refs":["booking/src/complete.ts:7"],"num":"5","desc":"Marks it completed."},
+        {"id":"s6","col":3,"row":0,"label":"Download","kind":"own","info":["Fetches the recording."],"refs":["portal/src/download.tsx:15"],"num":"6","desc":"Fetches the recording."}
+      ],
+      "edges": [
+        {"from":"s1","to":"s2","kind":"sync","label":"request","info":["The customer waits only for \"accepted\"."],"refs":["booking/src/routes.ts:58"]},
+        {"from":"s2","to":"s3","kind":"async","label":"plan","info":["Hours can pass between plan and rise."],"refs":["agent/src/subscribe.rs:22"]},
+        {"from":"s3","to":"s4","kind":"sync","info":["Same machine, same moment."],"refs":["agent/src/record.rs:12"]},
+        {"from":"s4","to":"s5","kind":"async","label":"result","info":["Sent when the site is next online."],"refs":["agent/src/report.rs:9"]},
+        {"from":"s5","to":"s6","kind":"async","label":"ready","info":["The customer gets an email."],"refs":["booking/src/notify.ts:11"]}
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "id": "lanes",
+      "title": "Swim lanes: who acts, and who waits",
+      "subLabel": "Swim lanes",
+      "blocks": [
+        {"type":"view","view":"lane-view"}
+      ]
+    }
+  ]
+}

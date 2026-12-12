@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture</title>
+<!-- Minimal T3 architecture renderer. Data is injected by scripts/build.mjs. -->
+<style>
+  :root {
+    --ink: var(--foreground);
+    --mut: var(--muted-foreground);
+    --line: var(--border);
+    --accent-c: var(--primary);
+    --accent-bg: color-mix(in srgb, var(--primary) 11%, var(--card));
+    --data-c: var(--chart-2);
+    --data-bg: color-mix(in srgb, var(--chart-2) 10%, var(--card));
+    --ok-c: color-mix(in srgb, var(--success) 82%, var(--foreground));
+    --ok-bg: color-mix(in srgb, var(--success) 11%, var(--card));
+    --warn-c: color-mix(in srgb, var(--warning) 80%, var(--foreground));
+    --warn-bg: color-mix(in srgb, var(--warning) 10%, var(--card));
+    --bad-c: var(--destructive);
+    --bad-bg: color-mix(in srgb, var(--destructive) 9%, var(--card));
+    --edge: color-mix(in srgb, var(--foreground) 52%, var(--card));
+    --box-stroke: color-mix(in srgb, var(--foreground) 20%, var(--card));
+    --zone-bg: color-mix(in srgb, var(--foreground) 3%, var(--card));
+    --band-bg: color-mix(in srgb, var(--foreground) 2.5%, var(--card));
+    --soft: color-mix(in srgb, var(--foreground) 5%, var(--card));
+    --life-c: color-mix(in srgb, var(--foreground) 17%, var(--card));
+    --r: var(--radius, 10px);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 16px;
+  }
+  .head { margin-bottom: 12px; }
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+  }
+  .head-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .head-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--mut); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    font-size: 11.5px;
+    color: var(--mut);
+    white-space: nowrap;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { display: inline-block; width: 18px; height: 0; border-top: 1.75px solid var(--edge); }
+  .sw.async { border-top-style: dashed; border-color: var(--accent-c); }
+  .sw.blocked { border-top-style: dotted; border-color: var(--bad-c); }
+  .sw-box {
+    display: inline-block;
+    width: 11px;
+    height: 9px;
+    border-radius: 2.5px;
+    border: 1.25px dashed var(--mut);
+    background: var(--zone-bg);
+  }
+  .sw-box.missing { border-color: var(--warn-c); background: var(--warn-bg); }
+  .chg-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .chg-pill.ch-added { background: var(--ok-bg); color: var(--ok-c); }
+  .chg-pill.ch-changed { background: var(--warn-bg); color: var(--warn-c); }
+  .chg-pill.ch-removed { background: var(--soft); color: var(--mut); }
+
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  svg text { font-family: var(--font-sans); }
+
+  /* ---- Map ---- */
+  .zone-rect { fill: var(--zone-bg); stroke: var(--line); stroke-width: 1; }
+  .zone-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: var(--mut); }
+  .zone-note { font-size: 11.5px; fill: var(--mut); }
+
+  .node { cursor: pointer; transition: opacity 150ms ease; }
+  .node rect.box {
+    fill: var(--card);
+    stroke: var(--box-stroke);
+    stroke-width: 1.25;
+    transition: stroke 150ms ease, stroke-width 150ms ease;
+  }
+  .node:hover rect.box, .node.active rect.box { stroke: var(--accent-c); stroke-width: 1.8; }
+  .node:focus-visible rect.box { stroke: var(--accent-c); stroke-width: 2; }
+  .node:focus { outline: none; }
+  .node.focal rect.box { fill: var(--accent-bg); stroke: var(--accent-c); stroke-width: 1.6; }
+  .node.data rect.box { fill: var(--data-bg); stroke: var(--data-c); stroke-width: 1.25; }
+  .node.ext rect.box { fill: var(--zone-bg); stroke: var(--mut); stroke-width: 1.15; stroke-dasharray: 4 3; }
+  .node.missing rect.box { fill: var(--warn-bg); stroke: var(--warn-c); stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .node .nt { font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .node.focal .nt { fill: var(--accent-c); }
+  .node .ns { font-size: 11px; fill: var(--mut); }
+
+  /* In-place change marks: when changes exist, unchanged nodes stay neutral so color means change only */
+  .has-changes .node.focal:not(.ch-added,.ch-changed,.ch-removed) rect.box,
+  .has-changes .node.data:not(.ch-added,.ch-changed,.ch-removed) rect.box {
+    fill: var(--card); stroke: var(--box-stroke); stroke-width: 1.25;
+  }
+  .has-changes .node.focal:not(.ch-added,.ch-changed,.ch-removed) .nt { fill: var(--ink); }
+  .node.ch-added rect.box { fill: var(--ok-bg); stroke: var(--ok-c); stroke-width: 1.6; stroke-dasharray: none; }
+  .node.ch-changed rect.box { fill: var(--warn-bg); stroke: var(--warn-c); stroke-width: 1.6; stroke-dasharray: none; }
+  .node.ch-removed rect.box { fill: transparent; stroke: var(--mut); stroke-dasharray: 4 3; }
+  .node.ch-removed text { opacity: 0.6; }
+  .node.ch-removed .nt { text-decoration: line-through; }
+  .cb rect { stroke: var(--card); stroke-width: 2.5; }
+  .cb text { font-size: 10px; font-weight: 600; }
+  .cb.ch-added rect { fill: color-mix(in srgb, var(--success) 20%, var(--card)); }
+  .cb.ch-added text { fill: var(--ok-c); }
+  .cb.ch-changed rect { fill: color-mix(in srgb, var(--warning) 20%, var(--card)); }
+  .cb.ch-changed text { fill: var(--warn-c); }
+  .cb.ch-removed rect { fill: var(--soft); }
+  .cb.ch-removed text { fill: var(--mut); }
+
+  .edge { cursor: pointer; transition: opacity 150ms ease; }
+  .edge path.ln {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .edge path.hit { fill: none; stroke: transparent; stroke-width: 14; }
+  .edge.async path.ln { stroke: var(--accent-c); stroke-dasharray: 5 4; }
+  .edge.blocked path.ln { stroke: var(--bad-c); stroke-dasharray: 2 4; }
+  .edge.ch-added path.ln { stroke: var(--ok-c); stroke-width: 1.9; stroke-dasharray: none; }
+  .edge.ch-changed path.ln { stroke: var(--warn-c); stroke-width: 1.9; stroke-dasharray: none; }
+  .edge.ch-removed path.ln { stroke: var(--mut); stroke-dasharray: 4 4; opacity: 0.65; }
+  .edge.hi path.ln { stroke: var(--accent-c); stroke-width: 2; }
+  .edge .bx { stroke: var(--bad-c); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+  .edge text.el {
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--mut);
+    paint-order: stroke;
+    stroke: var(--card);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .edge.in-zone text.el { stroke: var(--zone-bg); }
+  .edge.blocked text.el { fill: var(--bad-c); }
+  .edge.ch-added text.el { fill: var(--ok-c); }
+  .edge.ch-changed text.el { fill: var(--warn-c); }
+  .edge.ch-removed text.el { fill: var(--mut); font-style: italic; }
+  .edge.hi text.el { fill: var(--ink); font-weight: 600; }
+  .dim { opacity: 0.22; }
+
+  /* ---- Flow ---- */
+  .band-rect { fill: var(--band-bg); }
+  .band-line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+  .band-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; fill: var(--mut); }
+  .band-meta { font-size: 10.5px; fill: var(--mut); }
+  .part rect { fill: var(--card); stroke: var(--box-stroke); stroke-width: 1.2; }
+  .part.focal rect { fill: var(--accent-bg); stroke: var(--accent-c); stroke-width: 1.5; }
+  .part.data rect { fill: var(--data-bg); stroke: var(--data-c); }
+  .part.ext rect { fill: var(--zone-bg); stroke: var(--mut); stroke-dasharray: 4 3; }
+  .part text { font-size: 11.5px; font-weight: 600; fill: var(--ink); }
+  .part.focal text { fill: var(--accent-c); }
+  .life { stroke: var(--life-c); stroke-width: 1.1; stroke-dasharray: 3 4; }
+  .step { cursor: pointer; transition: opacity 140ms ease; }
+  .step:focus { outline: none; }
+  .step rect.hit { fill: transparent; }
+  .step:hover rect.hit, .step.active rect.hit { fill: color-mix(in srgb, var(--primary) 6%, transparent); }
+  .step line.arr, .step path.arr { fill: none; stroke: var(--edge); stroke-width: 1.45; }
+  .step.async line.arr, .step.async path.arr { stroke: var(--accent-c); stroke-dasharray: 5 4; }
+  .step.return line.arr, .step.return path.arr { stroke: var(--mut); stroke-dasharray: 3 3; }
+  .step:hover line.arr, .step:hover path.arr, .step.active line.arr, .step.active path.arr {
+    stroke: var(--accent-c); stroke-width: 2;
+  }
+  .step circle.num { fill: var(--soft); stroke: var(--box-stroke); stroke-width: 1; }
+  .step text.numt { font-size: 10px; font-weight: 600; fill: var(--mut); }
+  .step:hover circle.num, .step.active circle.num { fill: var(--accent-c); stroke: var(--accent-c); }
+  .step:hover text.numt, .step.active text.numt { fill: var(--primary-foreground); }
+  .step text.sl {
+    font-size: 11px;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--card);
+    stroke-width: 4.5px;
+    stroke-linejoin: round;
+  }
+  .step.in-band text.sl { stroke: var(--band-bg); }
+  .step:hover text.sl, .step.active text.sl { font-weight: 600; }
+
+  /* ---- Quiet single-line evidence footer ---- */
+  .foot {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    min-height: 28px;
+    font-size: 12px;
+    color: var(--mut);
+  }
+  .foot strong { color: var(--ink); font-weight: 600; }
+  .foot .refs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .foot code, .foot a {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: var(--soft);
+    color: var(--ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .foot a { color: var(--accent-c); }
+  .foot .unv {
+    font-style: italic;
+    font-size: 11.5px;
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    padding: 0 6px;
+  }
+</style>
+
+<div class="stack" id="app"></div>
+
+<script>
+(() => {
+  const DATA = /*__DATA__*/null;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const refsHtml = rs => {
+    const list = (rs || []).filter(Boolean);
+    if (!list.length) return '';
+    return `<span class="refs">${list.map(r =>
+      r.startsWith('?') ? `<span class="unv">${esc(r.slice(1).trim())} (unverified)</span>` :
+      /^https?:\/\//.test(r) ? `<a href="${esc(r)}" target="_blank" rel="noopener">${esc(r)}</a>` :
+      `<code>${esc(r)}</code>`
+    ).join('')}</span>`;
+  };
+  const marker = (id, color, size = 7) =>
+    `<marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="${size}" markerHeight="${size}" orient="auto-start-reverse"><path d="M1,1.5 L9,5 L1,8.5 z" style="fill:${color}"/></marker>`;
+
+  const CH_TAG = { added: '+ new', changed: '~ changed', removed: '− removed' };
+  const CH_SYM = { added: '+', changed: '~', removed: '−' };
+
+  function mapLegend(d) {
+    const items = [];
+    const changes = ['added', 'changed', 'removed'].filter(c =>
+      d.nodes.some(n => n.change === c) || d.edges.some(e => e.change === c));
+    for (const c of changes) items.push(`<span class="chg-pill ch-${c}">${CH_SYM[c]} ${c}</span>`);
+    const ek = new Set(d.edges.map(e => e.kind || 'sync'));
+    if (ek.has('sync')) items.push('<span><i class="sw"></i>sync</span>');
+    if (ek.has('async')) items.push('<span><i class="sw async"></i>async</span>');
+    if (ek.has('blocked')) items.push('<span><i class="sw blocked"></i>blocked</span>');
+    if (d.nodes.some(n => n.kind === 'ext')) items.push('<span><i class="sw-box"></i>external</span>');
+    if (d.nodes.some(n => n.kind === 'missing')) items.push('<span><i class="sw-box missing"></i>missing</span>');
+    return items.length ? `<div class="legend" aria-label="Legend">${items.join('')}</div>` : '';
+  }
+
+  function renderMap(d, idx) {
+    const p = `m${idx}`;
+    const hasCh = d.nodes.some(n => n.change) || d.edges.some(e => e.change);
+    const defs = [
+      marker(`${p}-sync`, 'var(--edge)'),
+      marker(`${p}-async`, 'var(--accent-c)'),
+      marker(`${p}-blocked`, 'var(--bad-c)'),
+      marker(`${p}-added`, 'var(--ok-c)'),
+      marker(`${p}-changed`, 'var(--warn-c)'),
+      marker(`${p}-removed`, 'var(--mut)'),
+      marker(`${p}-hi`, 'var(--accent-c)', 7.5),
+    ].join('');
+
+    const zones = (d.zones || []).map(z => {
+      let s = `<rect class="zone-rect" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="9"/>` +
+              `<text class="zone-lbl" x="${z.x + 14}" y="${z.y + 18}">${esc(z.label)}</text>`;
+      if (z.noteLines && z.noteLines.length) {
+        s += z.noteLines.map((l, i) => `<text class="zone-note" x="${z.noteX}" y="${z.noteY + i * 16}">${esc(l)}</text>`).join('');
+      }
+      return s;
+    }).join('');
+
+    const colLbls = (d.colLabels || []).map(c =>
+      `<text class="zone-lbl" x="${c.x}" y="${c.y}">${esc(c.label)}</text>`
+    ).join('');
+
+    const edges = d.edges.map((e, i) => {
+      const k = e.kind || 'sync';
+      const mk = e.change ? `${p}-${e.change}` : `${p}-${k}`;
+      const cls = `edge ${k}${e.change ? ' ch-' + e.change : ''}${e.inZone ? ' in-zone' : ''}`;
+      const ms = e.both ? ` marker-start="url(#${mk})"` : '';
+      return `<g class="${cls}" data-edge="${i}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" data-mk="${mk}">` +
+        `<path class="ln" d="${e.d}"${ms} marker-end="url(#${mk})"/><path class="hit" d="${e.d}"/></g>`;
+    }).join('');
+
+    const edgeLabels = d.edges.map((e, i) => {
+      const k = e.kind || 'sync';
+      if (!e.label && k !== 'blocked') return '';
+      const cls = `edge ${k}${e.change ? ' ch-' + e.change : ''}${e.inZone ? ' in-zone' : ''}`;
+      const xMark = k === 'blocked'
+        ? `<path class="bx" d="M${e.lx - 5},${e.ly - 5} l10,10 m0,-10 l-10,10"/>` : '';
+      let lbl = '';
+      if (e.label) {
+        const ls = String(e.label).split('\n');
+        const tx = e.lx + (k === 'blocked' ? 11 : 0);
+        const anchor = k === 'blocked' ? 'start' : e.anchor;
+        lbl = ls.map((l, j) =>
+          `<text class="el" x="${tx}" y="${e.ly + (j - (ls.length - 1) / 2) * 13}" text-anchor="${anchor}">${esc(l)}</text>`
+        ).join('');
+      }
+      return `<g class="${cls}" data-edge-lbl="${i}" data-from="${esc(e.from)}" data-to="${esc(e.to)}">${xMark}${lbl}</g>`;
+    }).join('');
+
+    const nodes = d.nodes.map(n => {
+      const k = n.kind || 'own';
+      const cls = `node ${k}${n.change ? ' ch-' + n.change : ''}`;
+      const ty = n.sub ? n.y + 23 : n.y + n.h / 2 + 4.5;
+      let s = `<rect class="box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"/>` +
+              `<text class="nt" x="${n.x + 14}" y="${ty}">${esc(n.label)}</text>`;
+      if (n.sub) s += `<text class="ns" x="${n.x + 14}" y="${n.y + 41}">${esc(n.sub)}</text>`;
+      if (n.change) {
+        const t = CH_TAG[n.change], bw = t.length * 6 + 12;
+        s += `<g class="cb ch-${n.change}"><rect x="${n.x + n.w - bw - 10}" y="${n.y - 9}" width="${bw}" height="18" rx="9"/>` +
+             `<text x="${n.x + n.w - bw / 2 - 10}" y="${n.y + 3.5}" text-anchor="middle">${t}</text></g>`;
+      }
+      return `<g class="${cls}" data-node="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.label)}">${s}</g>`;
+    }).join('');
+
+    const hasDetail = d.nodes.some(n => n.note || n.was || (n.refs && n.refs.length)) ||
+                      d.edges.some(e => e.note || e.was || (e.refs && e.refs.length));
+    const foot = hasDetail
+      ? `<div class="foot" data-foot="${idx}"><span>Hover or click a box or arrow to trace connections and inspect source refs.</span></div>`
+      : '';
+
+    return `<section class="card" data-card="${idx}" data-type="map">` +
+      `<div class="head"><div class="head-row"><h2 class="head-title">${esc(d.title)}</h2>${mapLegend(d)}</div>` +
+      `${d.subtitle ? `<p class="head-sub">${esc(d.subtitle)}</p>` : ''}</div>` +
+      `<svg${hasCh ? ' class="has-changes"' : ''} viewBox="0 ${d.y0 || 0} ${d.W} ${d.H}" role="img" aria-label="${esc(d.title)}">` +
+      `<defs>${defs}</defs>${zones}${colLbls}${edges}${nodes}${edgeLabels}</svg>${foot}</section>`;
+  }
+
+  function renderFlow(d, idx) {
+    const p = `f${idx}`;
+    const defs = [
+      marker(`${p}-sync`, 'var(--edge)', 6.5),
+      marker(`${p}-async`, 'var(--accent-c)', 6.5),
+      marker(`${p}-return`, 'var(--mut)', 6.5),
+    ].join('');
+
+    const phases = (d.phases || []).map(ph => {
+      let s = ph.banded
+        ? `<rect class="band-rect" x="0" y="${ph.y}" width="${d.W}" height="${ph.h}" rx="6"/>`
+        : `<line class="band-line" x1="0" y1="${ph.y}" x2="${d.W}" y2="${ph.y}"/>`;
+      s += `<text class="band-lbl" x="10" y="${ph.y + 15}">${esc(ph.label)}</text>`;
+      if (ph.meta) s += `<text class="band-meta" x="${d.W - 10}" y="${ph.y + 15}" text-anchor="end">${esc(ph.meta)}</text>`;
+      return s;
+    }).join('');
+
+    const lives = d.parts.map(pt =>
+      `<line class="life" x1="${pt.x}" y1="36" x2="${pt.x}" y2="${d.H - 8}"/>`
+    ).join('');
+
+    const parts = d.parts.map(pt =>
+      `<g class="part ${pt.kind || 'own'}"><rect x="${pt.x - d.bw / 2}" y="4" width="${d.bw}" height="32" rx="6"/>` +
+      `<text x="${pt.x}" y="24" text-anchor="middle">${esc(pt.label)}</text></g>`
+    ).join('');
+
+    const steps = d.steps.map((s, i) => {
+      const k = s.kind || 'sync';
+      const mk = `${p}-${k}`;
+      const shape = s.self
+        ? `<path class="arr" d="${s.d}" marker-end="url(#${mk})"/>`
+        : `<line class="arr" x1="${s.x1}" y1="${s.y}" x2="${s.x2}" y2="${s.y}" marker-end="url(#${mk})"/>`;
+      return `<g class="step ${k}${s.inBand ? ' in-band' : ''}" data-step="${i}" tabindex="0" role="button">` +
+        `<rect class="hit" x="0" y="${s.hitY}" width="${d.W}" height="${s.hitH}"/>` +
+        `<circle class="num" cx="${s.nx}" cy="${s.ny}" r="8.5"/>` +
+        `<text class="numt" x="${s.nx}" y="${s.ny + 3.5}" text-anchor="middle">${i + 1}</text>` +
+        `${shape}<text class="sl" x="${s.lx}" y="${s.ly}" text-anchor="${s.anchor}">${esc(s.label)}</text></g>`;
+    }).join('');
+
+    const hasDetail = d.steps.some(s => s.note || (s.refs && s.refs.length));
+    const foot = hasDetail
+      ? `<div class="foot" data-foot="${idx}"><span>Hover or click a step for its source location and details.</span></div>`
+      : '';
+
+    return `<section class="card" data-card="${idx}" data-type="flow">` +
+      `<div class="head"><div class="head-row"><h2 class="head-title">${esc(d.title)}</h2></div>` +
+      `${d.subtitle ? `<p class="head-sub">${esc(d.subtitle)}</p>` : ''}</div>` +
+      `<svg viewBox="0 0 ${d.W} ${d.H}" role="img" aria-label="${esc(d.title)}">` +
+      `<defs>${defs}</defs>${phases}${lives}${parts}${steps}</svg>${foot}</section>`;
+  }
+
+  const app = document.getElementById('app');
+  app.innerHTML = DATA.diagrams.map((d, i) => d.type === 'flow' ? renderFlow(d, i) : renderMap(d, i)).join('');
+
+  // Wire hover/click interactions cleanly per card (zero layout shift)
+  DATA.diagrams.forEach((d, idx) => {
+    const card = app.querySelector(`[data-card="${idx}"]`);
+    const svg = card.querySelector('svg');
+    const foot = card.querySelector(`[data-foot="${idx}"]`);
+    const defFoot = foot ? foot.innerHTML : '';
+
+    if (d.type === 'map') {
+      const nodes = [...svg.querySelectorAll('[data-node]')];
+      const edges = [...svg.querySelectorAll('[data-edge]')];
+      const edgeLbls = Object.fromEntries([...svg.querySelectorAll('[data-edge-lbl]')].map(el => [el.dataset.edgeLbl, el]));
+      const nodeById = Object.fromEntries(d.nodes.map(n => [n.id, n]));
+      let pinned = null; // { t: 'n'|'e', id }
+
+      const reset = () => {
+        nodes.forEach(n => n.classList.remove('dim', 'active'));
+        edges.forEach((e, i) => {
+          e.classList.remove('dim', 'hi');
+          if (edgeLbls[i]) edgeLbls[i].classList.remove('dim', 'hi');
+          const ln = e.querySelector('path.ln'), mk = e.dataset.mk;
+          ln.setAttribute('marker-end', `url(#${mk})`);
+          if (ln.hasAttribute('marker-start')) ln.setAttribute('marker-start', `url(#${mk})`);
+        });
+        if (foot) foot.innerHTML = defFoot;
+      };
+
+      const show = sel => {
+        if (!sel) return reset();
+        const hi = `url(#m${idx}-hi)`;
+        if (sel.t === 'n') {
+          const id = sel.id, linked = new Set([id]);
+          edges.forEach((e, i) => {
+            const hit = e.dataset.from === id || e.dataset.to === id;
+            e.classList.toggle('dim', !hit);
+            e.classList.toggle('hi', hit);
+            if (edgeLbls[i]) { edgeLbls[i].classList.toggle('dim', !hit); edgeLbls[i].classList.toggle('hi', hit); }
+            const ln = e.querySelector('path.ln');
+            const m = hit ? hi : `url(#${e.dataset.mk})`;
+            ln.setAttribute('marker-end', m);
+            if (ln.hasAttribute('marker-start')) ln.setAttribute('marker-start', m);
+            if (hit) { linked.add(e.dataset.from); linked.add(e.dataset.to); }
+          });
+          nodes.forEach(n => {
+            n.classList.toggle('dim', !linked.has(n.dataset.node));
+            n.classList.toggle('active', n.dataset.node === id);
+          });
+          if (foot) {
+            const n = nodeById[id];
+            const desc = [n.note || n.sub, n.was ? `Previously: ${n.was}` : ''].filter(Boolean).join(' · ');
+            foot.innerHTML = `<span><strong>${esc(n.label)}</strong>${desc ? ' — ' + esc(desc) : ''}</span>${refsHtml(n.refs)}`;
+          }
+        } else {
+          const i = sel.id, e = d.edges[i], linked = new Set([e.from, e.to]);
+          edges.forEach((el, j) => {
+            const hit = j === i;
+            el.classList.toggle('dim', !hit);
+            el.classList.toggle('hi', hit);
+            if (edgeLbls[j]) { edgeLbls[j].classList.toggle('dim', !hit); edgeLbls[j].classList.toggle('hi', hit); }
+            const ln = el.querySelector('path.ln');
+            const m = hit ? hi : `url(#${el.dataset.mk})`;
+            ln.setAttribute('marker-end', m);
+            if (ln.hasAttribute('marker-start')) ln.setAttribute('marker-start', m);
+          });
+          nodes.forEach(n => {
+            n.classList.toggle('dim', !linked.has(n.dataset.node));
+            n.classList.remove('active');
+          });
+          if (foot) {
+            const head = `${nodeById[e.from].label} ${e.both ? '↔' : '→'} ${nodeById[e.to].label}`;
+            const desc = [e.note || (e.label ? String(e.label).replace(/\n/g, ' ') : ''), e.was ? `Previously: ${e.was}` : ''].filter(Boolean).join(' · ');
+            foot.innerHTML = `<span><strong>${esc(head)}</strong>${desc ? ' — ' + esc(desc) : ''}</span>${refsHtml(e.refs)}`;
+          }
+        }
+      };
+
+      nodes.forEach(el => {
+        const id = el.dataset.node;
+        el.addEventListener('mouseenter', () => { if (!pinned) show({ t: 'n', id }); });
+        el.addEventListener('mouseleave', () => { if (!pinned) show(null); });
+        el.addEventListener('focus', () => { if (!pinned) show({ t: 'n', id }); });
+        el.addEventListener('blur', () => { if (!pinned) show(null); });
+        el.addEventListener('click', ev => {
+          ev.stopPropagation();
+          pinned = pinned && pinned.t === 'n' && pinned.id === id ? null : { t: 'n', id };
+          show(pinned);
+        });
+      });
+      const bindEdge = (el, id) => {
+        el.addEventListener('mouseenter', () => { if (!pinned) show({ t: 'e', id }); });
+        el.addEventListener('mouseleave', () => { if (!pinned) show(null); });
+        el.addEventListener('click', ev => {
+          ev.stopPropagation();
+          pinned = pinned && pinned.t === 'e' && pinned.id === id ? null : { t: 'e', id };
+          show(pinned);
+        });
+      };
+      edges.forEach(el => bindEdge(el, +el.dataset.edge));
+      Object.entries(edgeLbls).forEach(([k, el]) => bindEdge(el, +k));
+      svg.addEventListener('click', () => { if (pinned) { pinned = null; show(null); } });
+    } else {
+      const steps = [...svg.querySelectorAll('[data-step]')];
+      let pinned = -1;
+      const show = i => {
+        steps.forEach((el, j) => el.classList.toggle('active', j === i));
+        if (!foot) return;
+        if (i < 0) { foot.innerHTML = defFoot; return; }
+        const s = d.steps[i];
+        foot.innerHTML = `<span><strong>Step ${i + 1}: ${esc(s.label)}</strong>${s.note ? ' — ' + esc(s.note) : ''}</span>${refsHtml(s.refs)}`;
+      };
+      steps.forEach((el, i) => {
+        el.addEventListener('mouseenter', () => { if (pinned < 0) show(i); });
+        el.addEventListener('mouseleave', () => { if (pinned < 0) show(-1); });
+        el.addEventListener('focus', () => { if (pinned < 0) show(i); });
+        el.addEventListener('blur', () => { if (pinned < 0) show(-1); });
+        el.addEventListener('click', ev => {
+          ev.stopPropagation();
+          pinned = pinned === i ? -1 : i;
+          show(pinned);
+        });
+      });
+      svg.addEventListener('click', () => { if (pinned >= 0) { pinned = -1; show(-1); } });
+    }
+  });
+})();
+</script>

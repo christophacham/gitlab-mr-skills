@@ -1,0 +1,40 @@
+{
+  "type": "sequence",
+  "about": {"when":"order and waiting matter: who starts, who answers, who is left waiting.","what":"one column per participant and one numbered arrow per message, read top to bottom. Press Play, or click a step."},
+  "flows": [
+    {
+      "id": "book-pass",
+      "title": "Book a pass, end to end",
+      "intro": "From the customer clicking Book to the site reporting the result.",
+      "parts": [
+        {"id":"portal","label":"Portal"},
+        {"id":"api","label":"Booking API"},
+        {"id":"store","label":"Pass store"},
+        {"id":"sched","label":"Scheduler","hl":true,"info":["Wakes once a minute. Nothing calls it."],"refs":["scheduler/src/main.ts:5"]},
+        {"id":"bus","label":"Event bus"},
+        {"id":"agent","label":"Site agent"}
+      ],
+      "steps": [
+        {"from":"portal","to":"api","label":"request a pass","text":"Satellite, earliest and latest time, minimum minutes.","refs":["portal/src/api.ts:18"]},
+        {"from":"api","to":"store","label":"save as requested","text":"One booking row.","refs":["booking/src/routes.ts:41"]},
+        {"from":"api","to":"portal","label":"accepted, waiting for a plan","text":"The customer does not wait for planning.","refs":["booking/src/routes.ts:58"]},
+        {"from":"sched","to":"store","label":"read open requests","text":"Oldest first, up to 200 per run.","refs":["scheduler/src/intake.ts:10"]},
+        {"from":"sched","to":"sched","label":"find a free window","text":"Visibility first, then conflicts.","refs":["scheduler/src/solve.ts:22-90"]},
+        {"from":"sched","to":"store","label":"write the planned pass","text":"Booking and pass change state in one transaction.","refs":["scheduler/src/plan.ts:52"]},
+        {"from":"sched","to":"bus","label":"publish pass.planned","text":"Addressed to one site.","refs":["scheduler/src/publish.ts:12"]},
+        {"from":"bus","to":"agent","label":"deliver to the site","text":"Kept for seven days if the site is offline.","refs":["infra/bus.tf:8"]},
+        {"from":"agent","to":"bus","label":"publish pass.completed","text":"With minutes tracked and the recording location.","refs":["agent/src/report.rs:9"]}
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "id": "sequence",
+      "title": "Sequence flow: who says what, in order",
+      "subLabel": "Sequence",
+      "blocks": [
+        {"type":"flow","flow":"book-pass"}
+      ]
+    }
+  ]
+}

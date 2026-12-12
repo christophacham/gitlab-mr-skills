@@ -1,0 +1,38 @@
+{
+  "type": "adr",
+  "about": {"when":"a choice shapes the architecture and someone will ask why in a year. One short record per choice.","what":"context, decision and consequences in a few lines each, with the options that lost and why. The scorecard shows how sensitive the choice is."},
+  "sheets": [
+    {
+      "id": "adr",
+      "title": "Decision record: plans reach sites over an event bus",
+      "subLabel": "Decision record",
+      "blocks": [
+        {
+          "type": "cards",
+          "cards": [
+            {"title":"Context","text":"Ground sites sit behind firewalls we do not control and lose their network for hours at a time. Plans must still reach them.","refs":["docs/decisions/0007-site-delivery.md:1-12"]},
+            {"title":"Decision","badge":"Accepted","tone":"good","text":"The Scheduler publishes plans to an event bus. Each site connects outward and takes its own events.","refs":["docs/decisions/0007-site-delivery.md:22"]},
+            {"title":"Consequences","items":["One more part to run and watch","A site sees a plan seconds late, not instantly","A site can be offline for seven days without losing a plan"],"refs":["docs/decisions/0007-site-delivery.md:54"]},
+            {"title":"Revisit when","warn":true,"text":"A customer needs a pass planned and started within one minute.","refs":["docs/decisions/0007-site-delivery.md:60"]}
+          ]
+        },
+        {
+          "type": "score",
+          "title": "Options considered",
+          "criteria": [
+            {"label":"Works while a site is offline","weight":5},
+            {"label":"No inbound opening at the site","weight":4},
+            {"label":"Delay until the site knows","weight":3},
+            {"label":"Effort to build and run","weight":2}
+          ],
+          "options": [
+            {"label":"A. Poll","scores":[3,5,2,5]},
+            {"label":"B. Bus","scores":[5,5,4,3],"chosen":true},
+            {"label":"C. Call","scores":[1,1,5,3]}
+          ],
+          "refs": ["docs/decisions/0007-site-delivery.md:40-52"]
+        }
+      ]
+    }
+  ]
+}
