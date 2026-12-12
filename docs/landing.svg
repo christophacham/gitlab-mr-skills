@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 659" width="960" height="659" role="img">
+<title>Two merge requests, one target branch</title>
+<desc>The first merge advances the target. Before the second merge, land checks what changed.</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" orient="auto-start-reverse" refX="5" refY="3">
+<path d="M0 0 L6 3 L0 6 Z" fill="#849ab7"/></marker></defs>
+<rect x="0" y="0" width="960" height="659" rx="18" fill="#0e1726" stroke="none" stroke-width="1.6"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+<path d="M855 62 V651" stroke="#3b5068" stroke-dasharray="4 6"/>
+<path d="M605 62 V651" stroke="#3b5068" stroke-dasharray="4 6"/>
+<path d="M355 62 V651" stroke="#3b5068" stroke-dasharray="4 6"/>
+<path d="M105 62 V651" stroke="#3b5068" stroke-dasharray="4 6"/>
+<rect x="27" y="20" width="156" height="42" rx="12" fill="#192b42" stroke="#465c79" stroke-width="1.6"/>
+<text x="105" y="47" text-anchor="middle" font-size="18" font-weight="650" fill="#eff5ff">MR A</text>
+<rect x="277" y="20" width="156" height="42" rx="12" fill="#192b42" stroke="#465c79" stroke-width="1.6"/>
+<text x="355" y="47" text-anchor="middle" font-size="18" font-weight="650" fill="#eff5ff">MR B</text>
+<rect x="527" y="20" width="156" height="42" rx="12" fill="#192b42" stroke="#465c79" stroke-width="1.6"/>
+<text x="605" y="47" text-anchor="middle" font-size="18" font-weight="650" fill="#8bbdff">land</text>
+<rect x="777" y="20" width="156" height="42" rx="12" fill="#192b42" stroke="#465c79" stroke-width="1.6"/>
+<text x="855" y="47" text-anchor="middle" font-size="18" font-weight="650" fill="#6ce6c3">GitLab</text>
+<rect x="20" y="76" width="920" height="36" rx="7" fill="#192b42" stroke="none" stroke-width="1.6"/>
+<text x="34" y="100" text-anchor="start" font-size="15" font-weight="650" fill="#8bbdff">1 · PREPARE IN PARALLEL</text>
+<text x="926" y="100" text-anchor="end" font-size="15" font-weight="400" fill="#b8c9e1">Each MR has its own worktree and Astra review</text>
+<path d="M105 149 H605" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="355" y="141" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Submit reviewed commit A and proof</text>
+<path d="M355 193 H605" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="480" y="185" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Submit reviewed commit B</text>
+<rect x="20" y="209" width="920" height="36" rx="7" fill="#192b42" stroke="none" stroke-width="1.6"/>
+<text x="34" y="233" text-anchor="start" font-size="15" font-weight="650" fill="#8bbdff">2 · MERGE A</text>
+<text x="926" y="233" text-anchor="end" font-size="15" font-weight="400" fill="#b8c9e1">The user authorized both merges in order</text>
+<path d="M605 282 H855" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="730" y="274" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Recheck A and its pipeline</text>
+<path d="M605 326 H855" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="730" y="318" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Merge A by verified SHA</text>
+<path d="M855 370 H605" fill="none" stroke="#849ab7" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="730" y="362" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Confirm the target advanced</text>
+<rect x="20" y="386" width="920" height="36" rx="7" fill="#192b42" stroke="none" stroke-width="1.6"/>
+<text x="34" y="410" text-anchor="start" font-size="15" font-weight="650" fill="#8bbdff">3 · REFRESH B</text>
+<text x="926" y="410" text-anchor="end" font-size="15" font-weight="400" fill="#b8c9e1">Stop on unexpected changes or a missing approval</text>
+<path d="M605 459 H355" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="480" y="451" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Refresh B against target</text>
+<path d="M355 487 h32 v18 h-29" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="400" y="501" text-anchor="start" font-size="15" font-weight="400" fill="#eff5ff">Compare patches and recheck changed behavior with Astra</text>
+<path d="M355 547 H855" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="605" y="539" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Push the rebased branch with an explicit lease</text>
+<path d="M855 591 H605" fill="none" stroke="#8bbdff" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="730" y="583" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Report the new MR pipeline</text>
+<path d="M605 635 H855" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="730" y="627" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Verify, merge B and confirm</text>
+</g></svg>

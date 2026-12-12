@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 444" width="960" height="444" role="img">
+<title>GitLab delivery with Astra</title>
+<desc>Work in parallel. Check the current MR pipeline, then hand off or merge one change at a time.</desc>
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" orient="auto-start-reverse" refX="5" refY="3">
+<path d="M0 0 L6 3 L0 6 Z" fill="#849ab7"/></marker></defs>
+<rect x="0" y="0" width="960" height="444" rx="18" fill="#0e1726" stroke="none" stroke-width="1.6"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+<rect x="30" y="29" width="232" height="86" rx="12" fill="#18253a" stroke="#465c79" stroke-width="1.6"/>
+<text x="146" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">Worktree</text>
+<text x="146" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Implement and test</text>
+<rect x="364" y="29" width="232" height="86" rx="12" fill="#172f51" stroke="#8bbdff" stroke-width="1.6"/>
+<text x="480" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#8bbdff">astra-loop</text>
+<text x="480" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Review with GPT Astra</text>
+<rect x="698" y="29" width="232" height="86" rx="12" fill="#18253a" stroke="#465c79" stroke-width="1.6"/>
+<text x="814" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">file-mr</text>
+<text x="814" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Push and open or update</text>
+<rect x="30" y="179" width="232" height="86" rx="12" fill="#18253a" stroke="#465c79" stroke-width="1.6"/>
+<text x="146" y="217" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">modernize</text>
+<text x="146" y="243" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Rebase if target moved</text>
+<rect x="364" y="179" width="232" height="86" rx="12" fill="#172f51" stroke="#8bbdff" stroke-width="1.6"/>
+<text x="480" y="217" text-anchor="middle" font-size="20" font-weight="650" fill="#8bbdff">babysit-mr</text>
+<text x="480" y="243" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Watch CI and feedback</text>
+<rect x="698" y="179" width="232" height="86" rx="12" fill="#282442" stroke="#b09cf9" stroke-width="1.6"/>
+<text x="814" y="217" text-anchor="middle" font-size="20" font-weight="650" fill="#cec0ff">GitLab CI</text>
+<text x="814" y="243" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Run the MR pipeline</text>
+<rect x="30" y="329" width="232" height="86" rx="12" fill="#18253a" stroke="#465c79" stroke-width="1.6"/>
+<text x="146" y="367" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">full-stop</text>
+<text x="146" y="393" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Leave open for you</text>
+<rect x="364" y="329" width="232" height="86" rx="12" fill="#103536" stroke="#6ce6c3" stroke-width="1.6"/>
+<text x="480" y="367" text-anchor="middle" font-size="20" font-weight="650" fill="#6ce6c3">Final checks</text>
+<text x="480" y="393" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">SHA, approvals and CI</text>
+<rect x="698" y="329" width="232" height="86" rx="12" fill="#103536" stroke="#6ce6c3" stroke-width="1.6"/>
+<text x="814" y="367" text-anchor="middle" font-size="20" font-weight="650" fill="#6ce6c3">full-send + land</text>
+<text x="814" y="393" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Merge and verify target</text>
+<text x="313" y="61" text-anchor="middle" font-size="15" font-weight="400" fill="#b8c9e1">diff</text>
+<path d="M266 72 L360 72" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="647" y="61" text-anchor="middle" font-size="15" font-weight="400" fill="#b8c9e1">approved</text>
+<path d="M600 72 L694 72" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="826" y="152" text-anchor="start" font-size="15" font-weight="400" fill="#b8c9e1">new head</text>
+<path d="M814 119 L814 175" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="647" y="211" text-anchor="middle" font-size="15" font-weight="400" fill="#b8c9e1">results</text>
+<path d="M694 222 L600 222" fill="none" stroke="#8bbdff" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="492" y="152" text-anchor="start" font-size="15" font-weight="400" fill="#b8c9e1">fixes</text>
+<path d="M480 175 L480 119" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="313" y="211" text-anchor="middle" font-size="15" font-weight="400" fill="#b8c9e1">if stale</text>
+<path d="M360 222 L266 222" fill="none" stroke="#849ab7" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="492" y="302" text-anchor="start" font-size="15" font-weight="400" fill="#b8c9e1">verify</text>
+<path d="M480 269 L480 325" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="313" y="361" text-anchor="middle" font-size="15" font-weight="400" fill="#b8c9e1">handoff</text>
+<path d="M360 372 L266 372" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="647" y="361" text-anchor="middle" font-size="15" font-weight="400" fill="#b8c9e1">authorized</text>
+<path d="M600 372 L694 372" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
+</g></svg>

@@ -1,0 +1,268 @@
+{
+  "roots": {
+    "repo": ".."
+  },
+  "diagrams": [
+    {
+      "type": "map",
+      "title": "GitLab delivery with Astra",
+      "subtitle": "Work in parallel. Check the current MR pipeline, then hand off or merge one change at a time.",
+      "cols": 3,
+      "nodes": [
+        {
+          "id": "work",
+          "col": 0,
+          "row": 0,
+          "label": "Worktree",
+          "sub": "Implement and test",
+          "note": "Isolate changes and capture direct evidence.",
+          "ref": "skills/full-send/SKILL.md:15-34"
+        },
+        {
+          "id": "astra",
+          "col": 1,
+          "row": 0,
+          "kind": "focal",
+          "label": "astra-loop",
+          "sub": "Review with GPT Astra",
+          "note": "One reviewer, up to three rounds by default. Shipping needs approval.",
+          "ref": "skills/astra-loop/SKILL.md:51-58"
+        },
+        {
+          "id": "file",
+          "col": 2,
+          "row": 0,
+          "label": "file-mr",
+          "sub": "Push and open or update",
+          "note": "Reuse a matching MR and record proof.",
+          "ref": "skills/file-mr/SKILL.md:16-32"
+        },
+        {
+          "id": "update",
+          "col": 0,
+          "row": 1,
+          "label": "modernize",
+          "sub": "Rebase if target moved",
+          "note": "Check the patch after rebasing. Recheck changed behavior.",
+          "ref": "skills/modernize/SKILL.md:19-27"
+        },
+        {
+          "id": "watch",
+          "col": 1,
+          "row": 1,
+          "kind": "focal",
+          "label": "babysit-mr",
+          "sub": "Watch CI and feedback",
+          "note": "One owner follows the current head. No review bot is required.",
+          "ref": "skills/babysit-mr/SKILL.md:13-28"
+        },
+        {
+          "id": "ci",
+          "col": 2,
+          "row": 1,
+          "kind": "ext",
+          "label": "GitLab CI",
+          "sub": "Run the MR pipeline",
+          "note": "Verify the pipeline belongs to the current change.",
+          "ref": "skills/babysit-mr/references/gitlab.md:21-27"
+        },
+        {
+          "id": "stop",
+          "col": 0,
+          "row": 2,
+          "label": "full-stop",
+          "sub": "Leave open for you",
+          "note": "Keep automatic merging off and report the final checks.",
+          "ref": "skills/full-stop/SKILL.md:29-33"
+        },
+        {
+          "id": "check",
+          "col": 1,
+          "row": 2,
+          "kind": "data",
+          "label": "Final checks",
+          "sub": "SHA, approvals and CI",
+          "note": "Confirm the target, deployment scope and actual mergeability.",
+          "ref": "skills/babysit-mr/references/gitlab.md:16-35"
+        },
+        {
+          "id": "merge",
+          "col": 2,
+          "row": 2,
+          "kind": "data",
+          "label": "full-send + land",
+          "sub": "Merge and verify target",
+          "note": "Respect the requested order. Check the target before the next MR.",
+          "ref": "skills/land/SKILL.md:37-64"
+        }
+      ],
+      "edges": [
+        {
+          "from": "work",
+          "to": "astra",
+          "label": "diff",
+          "ref": "skills/full-send/SKILL.md:30-40"
+        },
+        {
+          "from": "astra",
+          "to": "file",
+          "label": "approved",
+          "ref": "skills/full-send/SKILL.md:37-43"
+        },
+        {
+          "from": "file",
+          "to": "ci",
+          "label": "new head",
+          "ref": "skills/file-mr/SKILL.md:29-32"
+        },
+        {
+          "from": "ci",
+          "to": "watch",
+          "kind": "async",
+          "label": "results",
+          "ref": "skills/babysit-mr/SKILL.md:15-19"
+        },
+        {
+          "from": "watch",
+          "to": "astra",
+          "label": "fixes",
+          "ref": "skills/babysit-mr/SKILL.md:36-39"
+        },
+        {
+          "from": "watch",
+          "to": "update",
+          "both": true,
+          "label": "if stale",
+          "ref": "skills/babysit-mr/SKILL.md:38-39"
+        },
+        {
+          "from": "watch",
+          "to": "check",
+          "label": "verify",
+          "ref": "skills/babysit-mr/SKILL.md:40-42"
+        },
+        {
+          "from": "check",
+          "to": "stop",
+          "label": "handoff",
+          "ref": "skills/full-stop/SKILL.md:29-33"
+        },
+        {
+          "from": "check",
+          "to": "merge",
+          "label": "authorized",
+          "ref": "skills/land/SKILL.md:52-64"
+        }
+      ]
+    },
+    {
+      "type": "flow",
+      "title": "Two merge requests, one target branch",
+      "subtitle": "The first merge advances the target. Before the second merge, land checks what changed.",
+      "parts": [
+        {
+          "id": "a",
+          "label": "MR A"
+        },
+        {
+          "id": "b",
+          "label": "MR B"
+        },
+        {
+          "id": "owner",
+          "label": "land",
+          "kind": "focal"
+        },
+        {
+          "id": "gl",
+          "label": "GitLab",
+          "kind": "data"
+        }
+      ],
+      "phases": [
+        {
+          "label": "1 · PREPARE IN PARALLEL",
+          "meta": "Each MR has its own worktree and Astra review",
+          "fromStep": 1,
+          "toStep": 2
+        },
+        {
+          "label": "2 · MERGE A",
+          "meta": "The user authorized both merges in order",
+          "fromStep": 3,
+          "toStep": 5
+        },
+        {
+          "label": "3 · REFRESH B",
+          "meta": "Stop on unexpected changes or a missing approval",
+          "fromStep": 6,
+          "toStep": 10
+        }
+      ],
+      "steps": [
+        {
+          "from": "a",
+          "to": "owner",
+          "label": "Submit reviewed commit A and proof",
+          "ref": "skills/land/SKILL.md:10-18"
+        },
+        {
+          "from": "b",
+          "to": "owner",
+          "label": "Submit reviewed commit B",
+          "ref": "skills/land/SKILL.md:24-33"
+        },
+        {
+          "from": "owner",
+          "to": "gl",
+          "label": "Recheck A and its pipeline",
+          "ref": "skills/land/SKILL.md:47-51"
+        },
+        {
+          "from": "owner",
+          "to": "gl",
+          "label": "Merge A by verified SHA",
+          "ref": "skills/land/SKILL.md:52-57"
+        },
+        {
+          "from": "gl",
+          "to": "owner",
+          "kind": "return",
+          "label": "Confirm the target advanced",
+          "ref": "skills/land/SKILL.md:58-64"
+        },
+        {
+          "from": "owner",
+          "to": "b",
+          "label": "Refresh B against target",
+          "ref": "skills/land/SKILL.md:37-42"
+        },
+        {
+          "from": "b",
+          "to": "b",
+          "label": "Compare patches and recheck changed behavior with Astra",
+          "ref": "skills/land/SKILL.md:39-46"
+        },
+        {
+          "from": "b",
+          "to": "gl",
+          "label": "Push the rebased branch with an explicit lease",
+          "ref": "skills/modernize/SKILL.md:30-36"
+        },
+        {
+          "from": "gl",
+          "to": "owner",
+          "kind": "async",
+          "label": "Report the new MR pipeline",
+          "ref": "skills/babysit-mr/SKILL.md:13-19"
+        },
+        {
+          "from": "owner",
+          "to": "gl",
+          "label": "Verify, merge B and confirm",
+          "ref": "skills/land/SKILL.md:47-64"
+        }
+      ]
+    }
+  ]
+}
