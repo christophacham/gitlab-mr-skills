@@ -12,6 +12,7 @@ Give the agent a concrete task and a finish line.
 
 | Ask your agent | Where it stops |
 | --- | --- |
+| “$ambition Make a million-row report update in under 100 ms after every edit. Design the first experiment.” | A measurable claim, a way to catch a convincing mistake and the smallest test that can distinguish competing approaches. |
 | “Run Astra Loop on the export fix.” | A local review verdict with evidence and any unresolved issues. |
 | “Fix the empty CSV export. Full stop.” | An open, verified MR with auto-merge off, or a specific blocker. |
 | “Fix the empty CSV export. Full send.” | A confirmed merge and target pipeline status, or a specific blocker. |
@@ -67,6 +68,17 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [council](skills/council/SKILL.md) | Request a separate multi-provider review or design discussion. |
 | [t3-arch-map](skills/t3-arch-map/SKILL.md) | Draw architecture maps, sequence flows and a catalog of 31 interactive views in T3 Code. |
 | [delusional](skills/delusional/SKILL.md) | Generate 30 ambitious one-line challenges for a problem or codebase. |
+| [ambition](skills/ambition/SKILL.md) | Pursue one ambitious goal through competing predictions, independent checks and reproducible experiments. |
+
+### From an idea to an experiment
+
+> Our ambitions are unlimited. Our claims are constrained by evidence.
+
+Use `$delusional` to explore possibilities, then give `$ambition` one idea to pursue. You can also start directly with a goal.
+
+For the million-row report, suppose an incremental update looks fast because it leaves a cached subtotal unchanged. **Move one row between two groups without changing its value.** The grand total stays correct even if both subtotals are wrong.
+
+Start with two rows. Calculate both expected subtotals by hand and check that the comparison catches a deliberately stale result. Then compare the incremental update with a full rebuild. A mismatch disproves correctness for that edit. A match still leaves the 100 ms target **unverified** until you measure the full workload through the visible update.
 
 ### Two MRs, one fast-forward target
 
