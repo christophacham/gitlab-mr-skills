@@ -68,7 +68,7 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [takeover](skills/takeover/SKILL.md) | Continue another contributor's work while preserving authorship and edits. |
 | [council](skills/council/SKILL.md) | Request a separate multi-provider review or design discussion. |
 | [t3-arch-map](skills/t3-arch-map/SKILL.md) | Draw architecture maps, sequence flows and a catalog of 31 interactive views in T3 Code. |
-| [delusional](skills/delusional/SKILL.md) | Generate 30 ambitious one-line challenges for a problem or codebase. |
+| [delusional](skills/delusional/SKILL.md) | Generate 5 ambitious one-line challenges for a problem or codebase (ask for more if you want). |
 | [ambition](skills/ambition/SKILL.md) | Pursue an ambitious goal, question assumed limits and let evidence change the approach. |
 
 ### Pursuing an ambitious idea
