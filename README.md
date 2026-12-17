@@ -61,10 +61,10 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [astra-loop](skills/astra-loop/SKILL.md) | One read-only GPT Astra reviewer per round. The owner verifies findings and applies scoped fixes. Three rounds by default, up to five in specified cases. |
 | [file-mr](skills/file-mr/SKILL.md) | Reuse or create an MR with the problem, solution and verification evidence. |
 | [babysit-mr](skills/babysit-mr/SKILL.md) | Check the current MR pipeline, feedback and target movement. Repair only within the requested scope. |
-| [modernize](skills/modernize/SKILL.md) | Check whether an older change still fits, then rebase with a lease when authorized. |
+| [modernize](skills/modernize/SKILL.md) | Check whether an older PR or MR still fits, then rebase with a lease when authorized. Works on GitHub and GitLab. |
 | [land](skills/land/SKILL.md) | Coordinate the order, recheck current commits and confirm each authorized merge. |
-| [leaving-mr-comments](skills/leaving-mr-comments/SKILL.md) | Reply in the correct GitLab discussion with evidence when a comment is requested. |
-| [catch-up](skills/catch-up/SKILL.md) | Reconcile a thread with current code and summarize the next decision, read-only. |
+| [leaving-mr-comments](skills/leaving-mr-comments/SKILL.md) | Reply in the correct GitHub review thread or GitLab discussion with evidence when a comment is requested. |
+| [catch-up](skills/catch-up/SKILL.md) | Check whether a GitHub PR or GitLab MR is still needed and summarize the next decision. Read-only unless asked to drop or continue. |
 | [takeover](skills/takeover/SKILL.md) | Continue another contributor's work while preserving authorship and edits. |
 | [council](skills/council/SKILL.md) | Request a separate multi-provider review or design discussion. |
 | [t3-arch-map](skills/t3-arch-map/SKILL.md) | Draw architecture maps, sequence flows and a catalog of 31 interactive views in T3 Code. |
