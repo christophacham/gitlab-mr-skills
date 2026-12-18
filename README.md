@@ -74,13 +74,13 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 
 ### Bundled Anthropic skills
 
-These skills come from Anthropic's Claude plugins and install the same way as the rest. Each folder carries its Apache 2.0 license.
+These skills come from Anthropic's Claude plugins. Each plugin has its own folder under `skills/`, and the installer links every skill inside it like the rest. Each skill folder carries its Apache 2.0 license.
 
 | Plugin | Skills |
 | --- | --- |
-| [data](https://github.com/anthropics/knowledge-work-plugins/tree/main/data) 1.1.0 | [analyze](skills/analyze/SKILL.md), [build-dashboard](skills/build-dashboard/SKILL.md), [create-viz](skills/create-viz/SKILL.md), [data-context-extractor](skills/data-context-extractor/SKILL.md), [data-visualization](skills/data-visualization/SKILL.md), [explore-data](skills/explore-data/SKILL.md), [sql-queries](skills/sql-queries/SKILL.md), [statistical-analysis](skills/statistical-analysis/SKILL.md), [validate-data](skills/validate-data/SKILL.md), [write-query](skills/write-query/SKILL.md) |
-| [mcp-server-dev](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev) | [build-mcp-server](skills/build-mcp-server/SKILL.md), [build-mcp-app](skills/build-mcp-app/SKILL.md), [build-mcpb](skills/build-mcpb/SKILL.md) |
-| [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) 1.1.1 | [frontend-design](skills/frontend-design/SKILL.md) |
+| [data](https://github.com/anthropics/knowledge-work-plugins/tree/main/data) 1.1.0 | [analyze](skills/data/analyze/SKILL.md), [build-dashboard](skills/data/build-dashboard/SKILL.md), [create-viz](skills/data/create-viz/SKILL.md), [data-context-extractor](skills/data/data-context-extractor/SKILL.md), [data-visualization](skills/data/data-visualization/SKILL.md), [explore-data](skills/data/explore-data/SKILL.md), [sql-queries](skills/data/sql-queries/SKILL.md), [statistical-analysis](skills/data/statistical-analysis/SKILL.md), [validate-data](skills/data/validate-data/SKILL.md), [write-query](skills/data/write-query/SKILL.md) |
+| [mcp-server-dev](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev) | [build-mcp-server](skills/mcp-server-dev/build-mcp-server/SKILL.md), [build-mcp-app](skills/mcp-server-dev/build-mcp-app/SKILL.md), [build-mcpb](skills/mcp-server-dev/build-mcpb/SKILL.md) |
+| [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) 1.1.1 | [frontend-design](skills/frontend-design/frontend-design/SKILL.md) |
 
 The data skills use `~~category` placeholders, such as `~~data warehouse`, for whichever MCP server you connect. The plugin's preconfigured MCP servers are not included.
 

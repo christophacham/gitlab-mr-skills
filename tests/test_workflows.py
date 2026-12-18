@@ -13,7 +13,11 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/babysit-mr/scripts"))
+sys.path.insert(0, str(ROOT / "scripts"))
+import install
 import mr_status
+
+SKILLS = [folder / "SKILL.md" for folder in install.find_skills()]
 
 
 def snapshot(**overrides):
@@ -76,16 +80,24 @@ class GitLabSnapshots(unittest.TestCase):
 
 class SkillFiles(unittest.TestCase):
     def test_names_match_folders(self):
-        for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        for skill in SKILLS:
             with self.subTest(skill=skill.parent.name):
                 frontmatter = skill.read_text().split("---", 2)[1]
                 name = re.search(r"^name:\s*(\S+)\s*$", frontmatter, re.M)
                 self.assertEqual(name and name.group(1), skill.parent.name)
                 self.assertRegex(frontmatter, r"(?m)^description:\s*\S")
 
+    def test_groups_hold_skills(self):
+        self.assertEqual(len(SKILLS), 27)
+        self.assertIn(ROOT / "skills/data/analyze/SKILL.md", SKILLS)
+        self.assertIn(ROOT / "skills/frontend-design/frontend-design/SKILL.md", SKILLS)
+        with patch.object(install, "find_skills", return_value=[Path("a/same"), Path("b/same")]):
+            with self.assertRaisesRegex(ValueError, "same"):
+                install.plan(["codex"], False)
+
     def test_local_links_stay_in_skills(self):
         # Installed skills are linked side by side, so links must not leave skills/.
-        for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        for skill in SKILLS:
             for target in re.findall(r"\]\(([^)#\s]+)", skill.read_text()):
                 if re.match(r"[a-z]+:", target):
                     continue
@@ -100,7 +112,7 @@ class Installation(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
-        self.skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
+        self.skills = SKILLS
 
     def install(self, *args, ok=True):
         env = {**os.environ, "HOME": str(self.home)}
@@ -120,6 +132,8 @@ class Installation(unittest.TestCase):
                 link = self.home / root / "skills" / skill.parent.name
                 self.assertTrue(link.is_symlink())
                 self.assertTrue((link / "SKILL.md").samefile(skill))
+            self.assertFalse((self.home / root / "skills/data").exists())
+            self.assertFalse((self.home / root / "skills/mcp-server-dev").exists())
         self.assertIn("0 links updated", self.install())
 
     def test_replace_only_links(self):

@@ -20,10 +20,22 @@ CLIENTS = {
 }
 
 
+def find_skills(folder=ROOT / "skills"):
+    """Skill folders, including those inside group folders such as skills/data/."""
+    skills = []
+    for child in sorted(p for p in folder.iterdir() if p.is_dir()):
+        skills.extend([child] if (child / "SKILL.md").is_file() else find_skills(child))
+    return skills
+
+
 def plan(clients, replace):
-    skills = sorted(p.parent for p in (ROOT / "skills").glob("*/SKILL.md"))
+    skills = find_skills()
     if not skills:
         raise ValueError("No skills found in this checkout")
+    names = [s.name for s in skills]
+    duplicates = sorted({n for n in names if names.count(n) > 1})
+    if duplicates:
+        raise ValueError(f"Skill names must be unique across groups: {', '.join(duplicates)}")
     changes = []
     for directory in dict.fromkeys(CLIENTS[c].expanduser().resolve() for c in clients):
         for src in skills:
