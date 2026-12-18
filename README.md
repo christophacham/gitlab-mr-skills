@@ -72,6 +72,18 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [delusional](skills/delusional/SKILL.md) | Generate 5 ambitious one-line challenges for a problem or codebase (ask for more if you want). |
 | [ambition](skills/ambition/SKILL.md) | Pursue an ambitious goal, question assumed limits and let evidence change the approach. |
 
+### Bundled Anthropic skills
+
+These skills come from Anthropic's Claude plugins and install the same way as the rest. Each folder carries its Apache 2.0 license.
+
+| Plugin | Skills |
+| --- | --- |
+| [data](https://github.com/anthropics/knowledge-work-plugins/tree/main/data) 1.1.0 | [analyze](skills/analyze/SKILL.md), [build-dashboard](skills/build-dashboard/SKILL.md), [create-viz](skills/create-viz/SKILL.md), [data-context-extractor](skills/data-context-extractor/SKILL.md), [data-visualization](skills/data-visualization/SKILL.md), [explore-data](skills/explore-data/SKILL.md), [sql-queries](skills/sql-queries/SKILL.md), [statistical-analysis](skills/statistical-analysis/SKILL.md), [validate-data](skills/validate-data/SKILL.md), [write-query](skills/write-query/SKILL.md) |
+| [mcp-server-dev](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev) | [build-mcp-server](skills/build-mcp-server/SKILL.md), [build-mcp-app](skills/build-mcp-app/SKILL.md), [build-mcpb](skills/build-mcpb/SKILL.md) |
+| [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) 1.1.1 | [frontend-design](skills/frontend-design/SKILL.md) |
+
+The data skills use `~~category` placeholders, such as `~~data warehouse`, for whichever MCP server you connect. The plugin's preconfigured MCP servers are not included.
+
 ### Pursuing an ambitious idea
 
 > Our ambitions are unlimited. Our claims are constrained by evidence.
@@ -114,4 +126,4 @@ python3 scripts/render_docs.py
 
 ## Credits
 
-Adapted from Theo Browne's [tstack](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e), with a GitLab workflow, Astra review and ordered merges. Includes [Delusional](https://github.com/christophacham/dellusional-skill). Distributed under the [MIT license](LICENSE).
+Adapted from Theo Browne's [tstack](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e), with a GitLab workflow, Astra review and ordered merges. Includes [Delusional](https://github.com/christophacham/dellusional-skill). Distributed under the [MIT license](LICENSE), except the bundled Anthropic skills, which remain under the Apache License 2.0 in their folders. Changes to those skills: each data skill that links the plugin's `CONNECTORS.md` now has its own copy and links it from the skill folder.

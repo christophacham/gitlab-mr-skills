@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -71,6 +72,27 @@ class GitLabSnapshots(unittest.TestCase):
                                                     "projects/:id/merge_requests/7"])
             with self.assertRaises(ValueError):
                 mr_status.read_mr(8)
+
+
+class SkillFiles(unittest.TestCase):
+    def test_names_match_folders(self):
+        for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            with self.subTest(skill=skill.parent.name):
+                frontmatter = skill.read_text().split("---", 2)[1]
+                name = re.search(r"^name:\s*(\S+)\s*$", frontmatter, re.M)
+                self.assertEqual(name and name.group(1), skill.parent.name)
+                self.assertRegex(frontmatter, r"(?m)^description:\s*\S")
+
+    def test_local_links_stay_in_skills(self):
+        # Installed skills are linked side by side, so links must not leave skills/.
+        for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            for target in re.findall(r"\]\(([^)#\s]+)", skill.read_text()):
+                if re.match(r"[a-z]+:", target):
+                    continue
+                with self.subTest(skill=skill.parent.name, target=target):
+                    path = (skill.parent / target).resolve()
+                    self.assertTrue(path.is_relative_to((ROOT / "skills").resolve()))
+                    self.assertTrue(path.exists())
 
 
 class Installation(unittest.TestCase):
