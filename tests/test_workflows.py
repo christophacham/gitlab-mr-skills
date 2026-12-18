@@ -82,7 +82,7 @@ class Installation(unittest.TestCase):
 
     def install(self, *args, ok=True):
         env = {**os.environ, "HOME": str(self.home)}
-        for key in ("CODEX_HOME", "CLAUDE_CONFIG_DIR"):
+        for key in ("CODEX_HOME", "CLAUDE_CONFIG_DIR", "PI_CODING_AGENT_DIR"):
             env.pop(key, None)
         p = subprocess.run([sys.executable, str(ROOT / "scripts/install.py"), *args],
                            env=env, capture_output=True, text=True)
@@ -93,7 +93,7 @@ class Installation(unittest.TestCase):
         self.install("--dry-run")
         self.assertEqual(list(self.home.iterdir()), [])
         self.install()
-        for root in [".codex", ".claude", ".gemini/config", ".copilot"]:
+        for root in [".codex", ".claude", ".gemini/config", ".copilot", ".vibe", ".pi/agent"]:
             for skill in self.skills:
                 link = self.home / root / "skills" / skill.parent.name
                 self.assertTrue(link.is_symlink())

@@ -15,6 +15,8 @@ CLIENTS = {
     "claude": Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude") / "skills",
     "agy": HOME / ".gemini/config/skills",
     "copilot": HOME / ".copilot/skills",
+    "vibe": HOME / ".vibe/skills",
+    "pi": Path(os.environ.get("PI_CODING_AGENT_DIR") or HOME / ".pi/agent") / "skills",
 }
 
 
@@ -71,7 +73,7 @@ def install(changes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", action="append", choices=sorted(CLIENTS),
-                        help="Repeat for specific clients. Default is all four.")
+                        help="Repeat for specific clients. Default is all clients.")
     parser.add_argument("--replace-links", action="store_true",
                         help="Replace conflicting symlinks only. Never replace real directories or files.")
     parser.add_argument("--dry-run", action="store_true")
