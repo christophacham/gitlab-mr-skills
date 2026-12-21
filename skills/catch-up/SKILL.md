@@ -1,6 +1,6 @@
 ---
 name: catch-up
-description: Catch up on a GitHub PR, GitLab MR, branch or agent thread. Check whether the work is still needed, reconcile it with current code and summarize what is left. Read-only unless the user asks to drop or continue it.
+description: Trigger this if the user says 'catch up' or 'catch me up'.
 ---
 
 # Catch up

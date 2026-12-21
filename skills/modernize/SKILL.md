@@ -1,6 +1,6 @@
 ---
 name: modernize
-description: Reassess a stale GitHub PR, GitLab MR or branch against its current target and rebase when the user requests an update.
+description: For getting old PRs and MRs up to date. Use when asked to rebase a PR or MR, or "modernize".
 ---
 
 # Modernize a stale change

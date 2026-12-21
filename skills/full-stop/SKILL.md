@@ -1,6 +1,6 @@
 ---
 name: full-stop
-description: Prepare a GitLab merge request for the user to merge when asked for “full stop” or a merge-ready handoff. Never merge in this mode.
+description: Trigger this if the user says 'full stop'.
 ---
 
 # Full Stop

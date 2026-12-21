@@ -1,6 +1,6 @@
 ---
 name: babysit-mr
-description: Monitor an existing GitLab merge request through CI, target movement and human feedback. Report readiness or fix problems within the requested scope.
+description: Monitor a GitLab MR through review and CI. Use when the user asks to monitor, watch, or babysit an MR.
 ---
 
 # Watch a GitLab MR

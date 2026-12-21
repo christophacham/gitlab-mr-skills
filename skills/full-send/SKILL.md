@@ -1,6 +1,6 @@
 ---
 name: full-send
-description: Take an explicitly requested “full send” through implementation, review-loop approval, GitLab CI and a verified merge. Also supplies the shared workflow for full-stop.
+description: Trigger this if the user says 'full send'.
 ---
 
 # Full Send

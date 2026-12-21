@@ -1,6 +1,6 @@
 ---
 name: land
-description: Coordinate one or more GitLab MRs for integration. Plan the order on request and merge only the explicitly authorized MRs after review-loop approval and CI.
+description: Trigger this if the user says 'land'.
 ---
 
 # Land GitLab changes

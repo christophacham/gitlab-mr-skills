@@ -1,6 +1,6 @@
 ---
 name: takeover
-description: Continue a GitLab MR, branch or agent thread on request while preserving the original intent, local edits and contributor credit.
+description: Take over existing work. Use when the user asks to take over an MR, branch, or agent thread, or requests a takeover.
 ---
 
 # Take over existing work

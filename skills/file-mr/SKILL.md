@@ -1,6 +1,6 @@
 ---
 name: file-mr
-description: File or update a GitLab merge request for a requested branch, including verification and existing review evidence.
+description: File a concise GitLab MR. Use when the user asks to file, open, or create an MR.
 ---
 
 # File a GitLab MR

@@ -1,6 +1,6 @@
 ---
 name: leaving-mr-comments
-description: Write or reply to GitHub PR comments and review threads, or GitLab MR notes and discussions, when the user asks for a comment or an authorized workflow calls for one.
+description: Use whenever leaving comments on GitHub or GitLab.
 ---
 
 # PR and MR comments

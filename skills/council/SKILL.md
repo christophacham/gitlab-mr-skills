@@ -1,6 +1,6 @@
 ---
 name: council
-description: Convene a council for an explicitly requested multi-model review or design discussion.
+description: Trigger this if the user says 'council'.
 ---
 
 # Council
