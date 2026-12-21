@@ -15,6 +15,7 @@ Give the agent a concrete task and a finish line.
 | “$ambition How could our music app help a beginner write a song without a tutorial? Advice only.” | Ways to help someone get started, the tradeoffs and what you could learn from a first-time songwriter. |
 | “$ambition Make a million-row report update in under 100 ms after every edit. Design the first experiment.” | A small test for a misleading result and a plan to measure the full update. |
 | “Run Astra Loop on the export fix.” | A local review verdict with evidence and any unresolved issues. |
+| “Opus loop the export fix.” or “Mistral flash loop the export fix.” | The same loop with a Claude Opus or Mistral Flash reviewer. |
 | “Fix the empty CSV export. Full stop.” | An open, verified MR with auto-merge off, or a specific blocker. |
 | “Fix the empty CSV export. Full send.” | A confirmed merge and target pipeline status, or a specific blocker. |
 | “Watch !42 and tell me what fails.” | A status report. Monitoring alone leaves the branch untouched. |
@@ -61,6 +62,8 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [full-stop](skills/full-stop/SKILL.md) | Reuse the delivery workflow, keep automatic merging off and hand back the MR. |
 | [full-send](skills/full-send/SKILL.md) | Implement, prove, review, file, monitor and request final integration. |
 | [astra-loop](skills/astra-loop/SKILL.md) | One read-only GPT Astra reviewer per round. The owner verifies findings and applies scoped fixes. Three rounds by default, up to five in specified cases. |
+| [opus-loop](skills/opus-loop/SKILL.md) | Standalone loop with one read-only Claude Opus reviewer per round. Advisory: shipping still requires Astra approval. |
+| [mistral-flash-loop](skills/mistral-flash-loop/SKILL.md) | Standalone loop with one read-only Mistral Flash reviewer per round, such as Mistral 5 Flash. Advisory: shipping still requires Astra approval. |
 | [file-mr](skills/file-mr/SKILL.md) | Reuse or create an MR with the problem, solution and verification evidence. |
 | [babysit-mr](skills/babysit-mr/SKILL.md) | Check the current MR pipeline, feedback and target movement. Repair only within the requested scope. |
 | [modernize](skills/modernize/SKILL.md) | Check whether an older PR or MR still fits, then rebase with a lease when authorized. Works on GitHub and GitLab. |
@@ -126,4 +129,4 @@ python3 scripts/render_docs.py
 
 ## Credits
 
-Adapted from Theo Browne's [tstack](https://github.com/t3dotgg/tstack/tree/1b7c50ecfdd85154180fa0282a75a7f635ea451e), with a GitLab workflow, Astra review and ordered merges. Includes [Delusional](https://github.com/christophacham/dellusional-skill). Distributed under the [MIT license](LICENSE), except the bundled Anthropic skills, which remain under the Apache License 2.0 in their folders. Changes to those skills: each data skill that links the plugin's `CONNECTORS.md` now has its own copy and links it from the skill folder.
+Adapted from Theo Browne's [tstack](https://github.com/t3dotgg/tstack/tree/b4260d887cf22bd26617cdf86847138577d46414), with a GitLab workflow, Astra review and ordered merges. Includes [Delusional](https://github.com/christophacham/dellusional-skill). Distributed under the [MIT license](LICENSE), except the bundled Anthropic skills, which remain under the Apache License 2.0 in their folders. Changes to those skills: each data skill that links the plugin's `CONNECTORS.md` now has its own copy and links it from the skill folder.

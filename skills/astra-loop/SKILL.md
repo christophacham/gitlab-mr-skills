@@ -48,7 +48,7 @@ Use stable finding IDs and report usage if available.
 
 ## Address findings and recheck
 
-Record each finding's ID, severity, outcome and any reported usage. Verify the claim and severity yourself. When edits are in scope, make the smallest fix for each accepted finding, with a focused test where existing checks would miss the regression. For a disputed or declined finding, record the reason and supporting code or check output. Rerun relevant checks and compare the scoped diff size with its starting size.
+Record each finding's ID, severity, outcome and any reported usage. Verify the claim and severity yourself. When edits are in scope, make the smallest fix for each accepted finding, with a focused test where existing checks would miss the regression. For a disputed or declined finding, record the reason and supporting code or check output. Rerun relevant checks and compare the scoped diff size with its starting size. If review fixes grow it meaningfully, stop and check with the user before continuing.
 
 Use three rounds by default. Extend to five if the user requests it or an evidence-backed blocker or should finding remains open in security, permissions, authentication, data loss, or state and concurrency. Use a follow-up round while the budget allows if a blocker or should remains open, behavior changed, or the current behavior still needs a verdict. Send the original brief, ledger, current scoped diff and changes since the last review. Limit the recheck to changed code and open findings. Ask the reviewer to mark each rechecked ID resolved or still open with a reason.
 

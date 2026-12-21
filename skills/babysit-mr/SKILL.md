@@ -40,3 +40,5 @@ checkout and GitLab unchanged. Only repair or push when the task includes it.
 - Stop on a terminal state, a blocker needing a decision or a ready MR.
   Hand back the latest SHA, pipeline, outstanding discussions and what changed.
   The owning workflow decides whether to merge. Watching never grants that power.
+- Keep fixes within the MR's goal. If they start to grow the MR meaningfully,
+  stop and check with the user before continuing.
