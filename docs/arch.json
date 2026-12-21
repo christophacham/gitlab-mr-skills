@@ -26,7 +26,7 @@
           "label": "review loop",
           "sub": "Astra, Opus or Mistral Flash",
           "note": "One reviewer, up to three rounds by default. Shipping needs approval.",
-          "ref": "skills/astra-loop/SKILL.md:51-58"
+          "ref": "skills/astra-loop/SKILL.md:14-27"
         },
         {
           "id": "file",

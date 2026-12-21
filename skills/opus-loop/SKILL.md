@@ -1,63 +1,97 @@
 ---
 name: opus-loop
-description: Use when the user says "opus loop" or explicitly asks to review a code change in a loop with Claude Opus.
+description: Use when the user says "opus loop".
 ---
 
-# Opus Loop
+# opus-loop
 
-Use one Claude Opus reviewer at a time. For review-only requests, return findings without making changes. Keep fixes scoped to the requested behavior and verify each finding before acting on it.
+Have a second model review your code in a loop before (or after) opening a GitLab MR.
 
-## Scope the review
+Make the smallest possible changes to satisfy the reviewer. Push back on scope
+creep. If the MR size starts to grow meaningfully from review changes, stop
+immediately.
 
-- Check `git status --short` and include relevant untracked files. Exclude unrelated changes by path where possible. Ask the user if unrelated changes overlap and you cannot isolate the review.
-- Fetch the relevant remote base. For a GitLab MR, read the actual source SHA and target branch with a GitLab-aware host tool or `glab mr view <iid> --output json` in the target project. Confirm that `HEAD` is the MR head or ahead only by changes in scope. Use the merge base with the fetched target. For a new branch with a specified target use that target. For local work, use the merge base with the remote default branch. With no remote, use the user-specified base, or `HEAD` for uncommitted changes only.
-- Keep the base and scoped diff command fixed across rounds. State the intended behavior and scope. Pass project constraints, including build concurrency and resource limits, to each reviewer. Run the relevant checks, address failures caused by the change before review when edits are allowed, and record any missing checks or pre-existing failures.
+## Reviewer
 
-## Select the Opus reviewer
+Use Anthropic's latest Claude Opus model (via `delegate_task` with `role:
+"review"` and the Claude provider in T3 Code, or a native Opus subagent outside
+T3), unless the user names another version. One reviewer at a time; it must
+not start subagents. It must be a separate session, never your own, even when
+you are Opus. If no route can run Opus, report the blocker instead of
+substituting another model.
 
-Select the latest Claude Opus advertised by the applicable route unless the user names a version.
+## Budget
 
-- **Claude Code with a native Opus subagent:** Use native delegation for a foreground review when the tool offers the selected model and the user has requested no additional settings or separate checkout. Follow the harness's wait and follow-up instructions.
-- **T3 delegation:** For cross-provider reviews, background reviews, or reviews with requested settings or a separate checkout, use the Claude provider. Ensure the reviewer can actually read the full diff, including uncommitted files. Call `orchestrator_capabilities` once before the first delegate and use the advertised model and options. Use a fresh `delegate_task` with `role: "review"` and a fresh `clientRequestId` each round. Use async mode for a background review, retain the `taskId` for cancellation, and follow the tool's `next` instruction.
-- **Standalone harnesses:** Use a configured review agent only if it can run the requested Claude Opus model.
+- Up to 3 rounds (up to 5 for security, auth, permissions, data loss, or
+  concurrency, or if the user asks).
+- Stop early if a round only has nits, or if your edits are only docs,
+  comments, formatting, or deleting redundant tests.
 
-If your harness cannot run the requested Opus model through the applicable route, report that blocker. Never substitute another model or your own review. Record the provider, model and reasoning effort when exposed. While a review is running, keep scoped files stable. A failed or timed-out run gives no verdict. Cancel the failed reviewer before retrying if it is still active.
+## 1. Scope
 
-The reviewer must be a separate session. Never review your own change in place, even when you are Opus.
+Check `git status --short` and keep unrelated changes out of scope (stop and
+ask if they overlap). Find the base commit (`git merge-base HEAD
+origin/<target-branch>` after `git fetch origin`, taking an MR's target from
+`glab mr view <iid> --output json`, or `HEAD` for uncommitted work only). Run
+the relevant checks before sending for review.
 
-## First round
+## 2. Review brief
 
-Send a self-contained brief. Ask for a full review of the scoped change and give the reviewer enough context to inspect the affected callers.
+Send this brief in round 1:
 
-```text
-Review only. Do not edit, commit, push, comment on the MR, or start subagents.
-Repository and working directory: <absolute path>
-Base: <SHA>
-Intent and scope: <intended behavior and exclusions>
-Checks: <results, including missing or pre-existing failures>
-Inspect: <scoped git diff command and relevant untracked paths>
+```
+Review only. Do not edit, commit, push, comment on MRs, or start subagents.
+Repo: <abs path>
+Base: <sha> (diff with `git diff <base> [-- <paths>]`, plus untracked files in `git status --short`)
+Intent: <1-2 sentences>
+Out of scope: <scope>
+Checks: <results; note missing or pre-failing>
 
-Read the surrounding code and affected callers. Flag concrete regressions,
-behavior that misses the stated intent, and unnecessary code or guards.
-blocker: the intended behavior fails.
-should: a concrete in-scope bug callers can hit.
-nit: style, a minor cost, or an out-of-scope concern.
+Read surrounding code. Find real bugs, broken callers, or mismatches with intent.
+Skip style unless it hides a bug. Favor the smallest change.
+Flag unneeded code, guards, or low-value tests (say whether to delete, trim, or fold).
+Do not ask for tests on rare edge cases, UI polish, or nits. Only ask for a test if you name the realistic regression and why existing checks miss it.
 
+Severity: blocker (intent is broken), should (real bug callers will hit), nit (everything else).
+Reply format:
 VERDICT: APPROVE or CHANGES
-O1 [blocker|should|nit] <file>:<line> <claim and evidence>. Fix: <suggestion>.
-Use stable finding IDs and report usage if available.
+O1 [blocker|should|nit] <file>:<line> <issue>. Fix: <suggestion>
 ```
 
-## Address findings and recheck
+## 3. Handle findings
 
-Record each finding's ID, severity, outcome and any reported usage. Verify the claim and severity yourself. When edits are in scope, make the smallest fix for each accepted finding, with a focused test where existing checks would miss the regression. For a disputed or declined finding, record the reason and supporting code or check output. Rerun relevant checks and compare the scoped diff size with its starting size. If review fixes grow it meaningfully, stop and check with the user before continuing.
+Verify each finding and its severity yourself. Rare edge cases, other paths,
+or bare "add a test" asks are nits no matter how they are labeled.
 
-Use three rounds by default. Extend to five if the user requests it or an evidence-backed blocker or should finding remains open in security, permissions, authentication, data loss, or state and concurrency. Use a follow-up round while the budget allows if a blocker or should remains open, behavior changed, or the current behavior still needs a verdict. Send the original brief, ledger, current scoped diff and changes since the last review. Limit the recheck to changed code and open findings. Ask the reviewer to mark each rechecked ID resolved or still open with a reason.
+- **Agree:** Make the smallest fix (prefer deleting or narrowing code over
+  adding helpers, caches, or options) and prove it works. Keep a permanent test
+  only if it clears the repo's testing bar.
+- **Disagree:** Reply with concrete evidence (`file:line`, test, or output).
+- **Nit or out of scope:** Decline in one line and note it as a follow-up.
 
-## Stop and report
+Re-run checks and `git diff --shortstat <base>`. If the MR grew meaningfully
+from review changes, stop immediately and check with the user before doing more.
 
-- Finish with agreement when Opus approves the current behavior, all blocker and should findings are closed, and your checks support the result. Stop early after a round that raises only nits if no earlier blocker or should finding remains open. Documentation, comment and formatting changes alone need no recheck.
-- If a finding stays disputed after two replies or the budget ends, report the actual verdict, the remaining item, and the evidence on each side. Neither exhaustion nor a nits-only round grants approval. Return the reviewed commit or exact diff to the caller. Never merge as part of review.
-- Keep publication with the owning workflow. Only push after agreement when the user requested publication. If authorized to update an MR, record `Reviewed with opus-loop: <N> rounds with <model>. Opus verdict: approved.` Add the effort only if verified.
-- When the user asks for this loop in a shipping workflow such as full-send, full-stop or land, its approval is the review approval that workflow requires, in place of Astra.
-- Report rounds, model, verdict, changes made, fixed and declined findings, scoped diff size before and after, check results, usage if available, and push status.
+## 4. Follow-up rounds
+
+Run another round only if a blocker or `should` is still open, or if behavior
+code changed after the last review.
+
+Send a fresh review task (or follow up the saved subagent) with the original
+brief, what you fixed or disputed (with evidence), and the diff since the last
+round. Ask the reviewer to check only open findings and changed code, and mark
+each old ID as `resolved` or `still open: <reason>`.
+
+## 5. Finish
+
+- **Approved:** No open blockers or `should` items on the current diff.
+- **Stuck or out of rounds:** Summarize both sides in 2-3 lines each and let
+  the user decide. Hitting the round limit is not approval.
+
+Do not push during the loop. Push after approval only if asked. When pushing to
+an MR, add to its description above the model blurb, if any:
+
+`Reviewed with opus-loop: <N> rounds with <model display name>. Verdict: approved.`
+
+Summarize: rounds, model used, diff size before/after, what changed, declined
+findings, and whether you pushed.
