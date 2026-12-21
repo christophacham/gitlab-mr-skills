@@ -43,7 +43,7 @@ report the overlap and resolve it first.
 2. Require approval covering current behavior from the selected review loop:
    [astra-loop](../astra-loop/SKILL.md) by default, or
    [opus-loop](../opus-loop/SKILL.md) or
-   [mistral-flash-loop](../mistral-flash-loop/SKILL.md) when the user asks
+   [mistral-loop](../mistral-loop/SKILL.md) when the user asks
    for that loop. Obtain it now if missing or invalidated. Ask the same loop
    for a focused recheck after conflict fixes or material changes. Never infer
    approval from exhausted rounds, successful CI or an MR description alone.

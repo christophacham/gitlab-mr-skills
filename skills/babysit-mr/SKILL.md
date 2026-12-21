@@ -36,7 +36,7 @@ checkout and GitLab unchanged. Only repair or push when the task includes it.
 - For authorized fixes, verify locally and run the selected review loop on
   changed behavior before pushing: [astra-loop](../astra-loop/SKILL.md) by
   default, or [opus-loop](../opus-loop/SKILL.md) or
-  [mistral-flash-loop](../mistral-flash-loop/SKILL.md) when the user asks
+  [mistral-loop](../mistral-loop/SKILL.md) when the user asks
   for that loop. Invalidate the previous pipeline result.
   If the target moved, use [modernize](../modernize/SKILL.md) if rebasing
   is in scope. Recheck the new SHA and report competing edits.

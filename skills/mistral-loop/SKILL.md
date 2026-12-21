@@ -1,9 +1,9 @@
 ---
-name: mistral-flash-loop
-description: Use when the user says "mistral flash loop" or "mistral 5 flash loop".
+name: mistral-loop
+description: Use when the user says "mistral loop".
 ---
 
-# mistral-flash-loop
+# mistral-loop
 
 Have a second model review your code in a loop before (or after) opening a GitLab MR.
 
@@ -93,7 +93,7 @@ each old ID as `resolved` or `still open: <reason>`.
 Do not push during the loop. Push after approval only if asked. When pushing to
 an MR, add to its description above the model blurb, if any:
 
-`Reviewed with mistral-flash-loop: <N> rounds with <model display name>. Verdict: approved.`
+`Reviewed with mistral-loop: <N> rounds with <model display name>. Verdict: approved.`
 
 Summarize: rounds, model used, diff size before/after, what changed, declined
 findings, and whether you pushed.

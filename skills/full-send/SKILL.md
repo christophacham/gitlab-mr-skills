@@ -36,7 +36,7 @@ step, including helpers, delegates and resumed work.
    [modernize](../modernize/SKILL.md) where needed. Run the selected review
    loop on the scoped change: [astra-loop](../astra-loop/SKILL.md) by
    default, or [opus-loop](../opus-loop/SKILL.md) or
-   [mistral-flash-loop](../mistral-flash-loop/SKILL.md) when the user asks
+   [mistral-loop](../mistral-loop/SKILL.md) when the user asks
    for that loop. Use the same loop for every later review and recheck.
    Require its explicit approval covering current behavior and no open
    blockers or concrete in-scope bugs. If its reviewer is unavailable or
