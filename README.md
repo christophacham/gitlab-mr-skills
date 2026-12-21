@@ -1,10 +1,10 @@
 # GitLab MR Skills
 
-Agent skills for taking a change from a local worktree through **GPT Astra review** and **GitLab CI**. Choose who merges the result. The workflow runs without a GitLab review bot.
+Agent skills for taking a change from a local worktree through a **review loop** and **GitLab CI**. The loop uses GPT Astra by default, or Claude Opus or Mistral Flash when you ask for it. Choose who merges the result. The workflow runs without a GitLab review bot.
 
 > **Full stop** prepares an open MR for you to merge. **Full send** also merges the verified commit when authorized and checks the target afterward.
 
-![A worktree change goes through Astra, MR filing and GitLab CI. Failures go back for review, stale branches get rebased and final checks lead to either handoff or merge.](docs/workflow.svg)
+![A worktree change goes through a review loop, MR filing and GitLab CI. Failures go back for review, stale branches get rebased and final checks lead to either handoff or merge.](docs/workflow.svg)
 
 ## Try it
 
@@ -16,6 +16,7 @@ Give the agent a concrete task and a finish line.
 | “$ambition Make a million-row report update in under 100 ms after every edit. Design the first experiment.” | A small test for a misleading result and a plan to measure the full update. |
 | “Run Astra Loop on the export fix.” | A local review verdict with evidence and any unresolved issues. |
 | “Opus loop the export fix.” or “Mistral flash loop the export fix.” | The same loop with a Claude Opus or Mistral Flash reviewer. |
+| “Fix the empty CSV export. Full send with opus loop.” | The same merge, with Claude Opus approval required instead of Astra. |
 | “Fix the empty CSV export. Full stop.” | An open, verified MR with auto-merge off, or a specific blocker. |
 | “Fix the empty CSV export. Full send.” | A confirmed merge and target pipeline status, or a specific blocker. |
 | “Watch !42 and tell me what fails.” | A status report. Monitoring alone leaves the branch untouched. |
@@ -52,7 +53,7 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 ### Before shipping
 
 - **GitLab access.** Use your host's GitLab tools or authenticate [GitLab CLI](https://docs.gitlab.com/cli/) with `glab auth login` for the target host. Confirm the project and source branch, especially for forks.
-- **Astra.** The shipping workflow requires a delegate that can actually run GPT Astra. It selects the newest available Astra unless you specify a version. If unavailable, shipping stops and reports the missing reviewer.
+- **Reviewer.** The shipping workflow requires a delegate that can actually run its review loop's model: GPT Astra by default, or Claude Opus or Mistral Flash when you ask for `opus-loop` or `mistral-flash-loop`. It selects the newest available version unless you specify one. If unavailable, shipping stops and reports the missing reviewer.
 - **Project rules.** Keep build limits, test commands and deployment permissions in project instructions. The agent checks the actual target and pipeline. A production rollout requires explicit authorization even if merging triggers it automatically.
 
 ## How the skills fit together
@@ -62,8 +63,8 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [full-stop](skills/full-stop/SKILL.md) | Reuse the delivery workflow, keep automatic merging off and hand back the MR. |
 | [full-send](skills/full-send/SKILL.md) | Implement, prove, review, file, monitor and request final integration. |
 | [astra-loop](skills/astra-loop/SKILL.md) | One read-only GPT Astra reviewer per round. The owner verifies findings and applies scoped fixes. Three rounds by default, up to five in specified cases. |
-| [opus-loop](skills/opus-loop/SKILL.md) | Standalone loop with one read-only Claude Opus reviewer per round. Advisory: shipping still requires Astra approval. |
-| [mistral-flash-loop](skills/mistral-flash-loop/SKILL.md) | Standalone loop with one read-only Mistral Flash reviewer per round, such as Mistral 5 Flash. Advisory: shipping still requires Astra approval. |
+| [opus-loop](skills/opus-loop/SKILL.md) | Standalone loop with one read-only Claude Opus reviewer per round. Ask for it in a shipping request and its approval replaces Astra's. |
+| [mistral-flash-loop](skills/mistral-flash-loop/SKILL.md) | Standalone loop with one read-only Mistral Flash reviewer per round, such as Mistral 5 Flash. Ask for it in a shipping request and its approval replaces Astra's. |
 | [file-mr](skills/file-mr/SKILL.md) | Reuse or create an MR with the problem, solution and verification evidence. |
 | [babysit-mr](skills/babysit-mr/SKILL.md) | Check the current MR pipeline, feedback and target movement. Repair only within the requested scope. |
 | [modernize](skills/modernize/SKILL.md) | Check whether an older PR or MR still fits, then rebase with a lease when authorized. Works on GitHub and GitLab. |
@@ -101,7 +102,7 @@ Start with two rows. Calculate both expected subtotals by hand and check that th
 
 ### Two MRs, one fast-forward target
 
-Independent branches can develop in parallel. Once A lands, B may need a rebase. The coordinator compares the patch again, rechecks changed behavior with Astra and waits for the new MR pipeline. If another contributor pushed to B, it stops to reconcile their work.
+Independent branches can develop in parallel. Once A lands, B may need a rebase. The coordinator compares the patch again, rechecks changed behavior with the selected review loop and waits for the new MR pipeline. If another contributor pushed to B, it stops to reconcile their work.
 
 ![Sequence showing two reviewed changes preparing in parallel and merging in order. After A merges, the owner updates B, rechecks the patch and verifies the new pipeline before merging.](docs/landing.svg)
 

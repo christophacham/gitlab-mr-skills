@@ -33,8 +33,11 @@ checkout and GitLab unchanged. Only repair or push when the task includes it.
   from runner trouble. Avoid retrying side-effecting jobs. For a confirmed
   transient failure retry a safe job once if authorized, then report persistent
   failure. Never launch a manual deploy or optional nightly just to turn CI green.
-- For authorized fixes, verify locally and run [astra-loop](../astra-loop/SKILL.md)
-  on changed behavior before pushing. Invalidate the previous pipeline result.
+- For authorized fixes, verify locally and run the selected review loop on
+  changed behavior before pushing: [astra-loop](../astra-loop/SKILL.md) by
+  default, or [opus-loop](../opus-loop/SKILL.md) or
+  [mistral-flash-loop](../mistral-flash-loop/SKILL.md) when the user asks
+  for that loop. Invalidate the previous pipeline result.
   If the target moved, use [modernize](../modernize/SKILL.md) if rebasing
   is in scope. Recheck the new SHA and report competing edits.
 - Stop on a terminal state, a blocker needing a decision or a ready MR.

@@ -58,8 +58,8 @@ Preserve existing text. Otherwise report the results only in the reply.
 When fixes are in scope, verify accepted findings, make the smallest fixes
 and request a fresh review of changed behavior. Stop on agreement, at the
 requested round limit, or when further rounds repeat a dispute without new
-evidence. Report unresolved findings. Council is independent of the specific
-Astra verdict required for shipping.
+evidence. Report unresolved findings. Council is independent of the review-loop
+verdict required for shipping.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
 keep scope limited. Never add tests or extract helpers solely to satisfy

@@ -19,7 +19,7 @@ correct source project as well. Read the project's MR template and instructions.
    Push only the intended commits to the task branch. Never push to the target.
 3. Lead with why the change matters. Describe the result, how to verify it,
    commands or observations, risks and missing coverage. Link relevant
-   artifacts. Record Astra rounds, model and verdict only if observed.
+   artifacts. Record the review loop, rounds, model and verdict only if observed.
    Respect the user's attribution preferences and preserve human authorship.
    Remove sensitive output and local file paths.
 4. For a new MR use `glab mr create --source-branch "$source" --target-branch "$target" --title "$title" --description-file "$body_file" --yes`.

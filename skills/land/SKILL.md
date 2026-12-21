@@ -1,6 +1,6 @@
 ---
 name: land
-description: Coordinate one or more GitLab MRs for integration. Plan the order on request and merge only the explicitly authorized MRs after Astra review and CI.
+description: Coordinate one or more GitLab MRs for integration. Plan the order on request and merge only the explicitly authorized MRs after review-loop approval and CI.
 ---
 
 # Land GitLab changes
@@ -40,10 +40,13 @@ report the overlap and resolve it first.
    Compare the patch before and after. Recheck affected behavior and confirm
    the new pipeline. Preserve the previous review only for a demonstrably
    equivalent change with unchanged assumptions.
-2. Require approval from [astra-loop](../astra-loop/SKILL.md) covering current
-   behavior. Obtain it now if missing or invalidated. Ask for a focused
-   recheck after conflict fixes or material changes. Never infer approval
-   from exhausted rounds, successful CI or an MR description alone.
+2. Require approval covering current behavior from the selected review loop:
+   [astra-loop](../astra-loop/SKILL.md) by default, or
+   [opus-loop](../opus-loop/SKILL.md) or
+   [mistral-flash-loop](../mistral-flash-loop/SKILL.md) when the user asks
+   for that loop. Obtain it now if missing or invalidated. Ask the same loop
+   for a focused recheck after conflict fixes or material changes. Never infer
+   approval from exhausted rounds, successful CI or an MR description alone.
 3. Use [babysit-mr](../babysit-mr/SKILL.md) and its
    [readiness checks](../babysit-mr/references/gitlab.md).
    Keep any existing host watch with the owner. Confirm GitLab still reports

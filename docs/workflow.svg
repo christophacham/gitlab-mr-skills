@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 444" width="960" height="444" role="img">
-<title>GitLab delivery with Astra</title>
+<title>GitLab delivery with a review loop</title>
 <desc>Work in parallel. Check the current MR pipeline, then hand off or merge one change at a time.</desc>
 <defs><marker id="arrow" markerWidth="6" markerHeight="6" orient="auto-start-reverse" refX="5" refY="3">
 <path d="M0 0 L6 3 L0 6 Z" fill="#849ab7"/></marker></defs>
@@ -9,8 +9,8 @@
 <text x="146" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">Worktree</text>
 <text x="146" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Implement and test</text>
 <rect x="364" y="29" width="232" height="86" rx="12" fill="#172f51" stroke="#8bbdff" stroke-width="1.6"/>
-<text x="480" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#8bbdff">astra-loop</text>
-<text x="480" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Review with GPT Astra</text>
+<text x="480" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#8bbdff">review loop</text>
+<text x="480" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Astra, Opus or Mistral Flash</text>
 <rect x="698" y="29" width="232" height="86" rx="12" fill="#18253a" stroke="#465c79" stroke-width="1.6"/>
 <text x="814" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">file-mr</text>
 <text x="814" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Push and open or update</text>

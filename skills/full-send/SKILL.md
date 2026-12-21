@@ -1,6 +1,6 @@
 ---
 name: full-send
-description: Take an explicitly requested “full send” through implementation, Astra review, GitLab CI and a verified merge. Also supplies the shared workflow for full-stop.
+description: Take an explicitly requested “full send” through implementation, review-loop approval, GitLab CI and a verified merge. Also supplies the shared workflow for full-stop.
 ---
 
 # Full Send
@@ -33,17 +33,21 @@ step, including helpers, delegates and resumed work.
    run an end-to-end scenario as appropriate. Record what passed, what was
    already failing and what could not be checked. Stop if proof is inadequate.
 2. **Review.** Fetch the latest target. Reconcile a stale branch with
-   [modernize](../modernize/SKILL.md) where needed. Run the installed
-   [astra-loop](../astra-loop/SKILL.md) on the scoped change. Require an
-   explicit Astra approval covering current behavior and no open blockers or
-   concrete in-scope bugs. If Astra is unavailable or disagrees, report the
-   blocker. Never substitute Council, a CI job or your own review.
+   [modernize](../modernize/SKILL.md) where needed. Run the selected review
+   loop on the scoped change: [astra-loop](../astra-loop/SKILL.md) by
+   default, or [opus-loop](../opus-loop/SKILL.md) or
+   [mistral-flash-loop](../mistral-flash-loop/SKILL.md) when the user asks
+   for that loop. Use the same loop for every later review and recheck.
+   Require its explicit approval covering current behavior and no open
+   blockers or concrete in-scope bugs. If its reviewer is unavailable or
+   disagrees, report the blocker. Never substitute another loop, Council,
+   a CI job or your own review.
 3. **Publish.** Commit only the reviewed changes. Compare the commit to the
    reviewed diff. Use [file-mr](../file-mr/SKILL.md) to push and open or update
    one MR, with evidence and the actual review verdict. Link it to the owner.
 4. **Watch.** Use [babysit-mr](../babysit-mr/SKILL.md). Check real failures,
    address in-scope problems and verify fixes locally. For behavior changes,
-   run a focused Astra recheck before publishing the fix. Recheck the new
+   run a focused recheck with the selected loop before publishing the fix. Recheck the new
    pipeline after every push. Never wait for a review bot.
 5. **Finish.** In full-stop mode hand back the unmerged MR. For full send,
    use [land](../land/SKILL.md) for the final checks and merge, including when
@@ -52,8 +56,8 @@ step, including helpers, delegates and resumed work.
 
 ## Report the actual outcome
 
-Give the MR URL, reviewed SHA, pipeline result, verification, Astra verdict
-and any remaining risks. For a merge, verify the resulting target commit
+Give the MR URL, reviewed SHA, pipeline result, verification, review loop
+and verdict, and any remaining risks. For a merge, verify the resulting target commit
 and report the target pipeline separately. If blocked, retain the work,
 identify the next decision and state whether the MR is open or draft.
 A queued merge or a green branch build alone does not establish completion.

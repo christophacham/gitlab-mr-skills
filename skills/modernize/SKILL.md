@@ -28,9 +28,9 @@ MR's source project on GitLab. Keep existing user commits. Capture the
 original head and fetch the target immediately before rebasing. Resolve
 conflicts by intent. Abort your own rebase if the right behavior is unclear.
 Compare the old and new patch series with `git range-diff`. Inspect the new
-diff and run focused checks. For a shipping workflow, get a focused
-[astra-loop](../astra-loop/SKILL.md) recheck on meaningful conflict fixes or
-changed assumptions before pushing.
+diff and run focused checks. For a shipping workflow, get a focused recheck
+from its selected review loop, such as [astra-loop](../astra-loop/SKILL.md),
+on meaningful conflict fixes or changed assumptions before pushing.
 
 Only publish when the task includes updating the remote. Check full-stop
 constraints first if applicable. For a rewritten branch, bind the lease to

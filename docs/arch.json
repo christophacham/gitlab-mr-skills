@@ -5,7 +5,7 @@
   "diagrams": [
     {
       "type": "map",
-      "title": "GitLab delivery with Astra",
+      "title": "GitLab delivery with a review loop",
       "subtitle": "Work in parallel. Check the current MR pipeline, then hand off or merge one change at a time.",
       "cols": 3,
       "nodes": [
@@ -23,8 +23,8 @@
           "col": 1,
           "row": 0,
           "kind": "focal",
-          "label": "astra-loop",
-          "sub": "Review with GPT Astra",
+          "label": "review loop",
+          "sub": "Astra, Opus or Mistral Flash",
           "note": "One reviewer, up to three rounds by default. Shipping needs approval.",
           "ref": "skills/astra-loop/SKILL.md:51-58"
         },
@@ -93,7 +93,7 @@
           "label": "full-send + land",
           "sub": "Merge and verify target",
           "note": "Respect the requested order. Check the target before the next MR.",
-          "ref": "skills/land/SKILL.md:37-64"
+          "ref": "skills/land/SKILL.md:37-67"
         }
       ],
       "edges": [
@@ -101,13 +101,13 @@
           "from": "work",
           "to": "astra",
           "label": "diff",
-          "ref": "skills/full-send/SKILL.md:30-40"
+          "ref": "skills/full-send/SKILL.md:30-44"
         },
         {
           "from": "astra",
           "to": "file",
           "label": "approved",
-          "ref": "skills/full-send/SKILL.md:37-43"
+          "ref": "skills/full-send/SKILL.md:37-47"
         },
         {
           "from": "file",
@@ -126,20 +126,20 @@
           "from": "watch",
           "to": "astra",
           "label": "fixes",
-          "ref": "skills/babysit-mr/SKILL.md:36-39"
+          "ref": "skills/babysit-mr/SKILL.md:36-42"
         },
         {
           "from": "watch",
           "to": "update",
           "both": true,
           "label": "if stale",
-          "ref": "skills/babysit-mr/SKILL.md:38-39"
+          "ref": "skills/babysit-mr/SKILL.md:41-42"
         },
         {
           "from": "watch",
           "to": "check",
           "label": "verify",
-          "ref": "skills/babysit-mr/SKILL.md:40-42"
+          "ref": "skills/babysit-mr/SKILL.md:43-45"
         },
         {
           "from": "check",
@@ -151,7 +151,7 @@
           "from": "check",
           "to": "merge",
           "label": "authorized",
-          "ref": "skills/land/SKILL.md:52-64"
+          "ref": "skills/land/SKILL.md:55-67"
         }
       ]
     },
@@ -182,7 +182,7 @@
       "phases": [
         {
           "label": "1 · PREPARE IN PARALLEL",
-          "meta": "Each MR has its own worktree and Astra review",
+          "meta": "Each MR has its own worktree and loop review",
           "fromStep": 1,
           "toStep": 2
         },
@@ -216,20 +216,20 @@
           "from": "owner",
           "to": "gl",
           "label": "Recheck A and its pipeline",
-          "ref": "skills/land/SKILL.md:47-51"
+          "ref": "skills/land/SKILL.md:50-54"
         },
         {
           "from": "owner",
           "to": "gl",
           "label": "Merge A by verified SHA",
-          "ref": "skills/land/SKILL.md:52-57"
+          "ref": "skills/land/SKILL.md:55-60"
         },
         {
           "from": "gl",
           "to": "owner",
           "kind": "return",
           "label": "Confirm the target advanced",
-          "ref": "skills/land/SKILL.md:58-64"
+          "ref": "skills/land/SKILL.md:61-67"
         },
         {
           "from": "owner",
@@ -240,8 +240,8 @@
         {
           "from": "b",
           "to": "b",
-          "label": "Compare patches and recheck changed behavior with Astra",
-          "ref": "skills/land/SKILL.md:39-46"
+          "label": "Compare patches and recheck changed behavior with the loop",
+          "ref": "skills/land/SKILL.md:39-49"
         },
         {
           "from": "b",
@@ -260,7 +260,7 @@
           "from": "owner",
           "to": "gl",
           "label": "Verify, merge B and confirm",
-          "ref": "skills/land/SKILL.md:47-64"
+          "ref": "skills/land/SKILL.md:50-67"
         }
       ]
     }

@@ -19,7 +19,7 @@
 <text x="855" y="47" text-anchor="middle" font-size="18" font-weight="650" fill="#6ce6c3">GitLab</text>
 <rect x="20" y="76" width="920" height="36" rx="7" fill="#192b42" stroke="none" stroke-width="1.6"/>
 <text x="34" y="100" text-anchor="start" font-size="15" font-weight="650" fill="#8bbdff">1 · PREPARE IN PARALLEL</text>
-<text x="926" y="100" text-anchor="end" font-size="15" font-weight="400" fill="#b8c9e1">Each MR has its own worktree and Astra review</text>
+<text x="926" y="100" text-anchor="end" font-size="15" font-weight="400" fill="#b8c9e1">Each MR has its own worktree and loop review</text>
 <path d="M105 149 H605" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="355" y="141" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Submit reviewed commit A and proof</text>
 <path d="M355 193 H605" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
@@ -39,7 +39,7 @@
 <path d="M605 459 H355" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="480" y="451" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Refresh B against target</text>
 <path d="M355 487 h32 v18 h-29" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="400" y="501" text-anchor="start" font-size="15" font-weight="400" fill="#eff5ff">Compare patches and recheck changed behavior with Astra</text>
+<text x="400" y="501" text-anchor="start" font-size="15" font-weight="400" fill="#eff5ff">Compare patches and recheck changed behavior with the loop</text>
 <path d="M355 547 H855" fill="none" stroke="#849ab7" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="605" y="539" text-anchor="middle" font-size="15" font-weight="400" fill="#eff5ff">Push the rebased branch with an explicit lease</text>
 <path d="M855 591 H605" fill="none" stroke="#8bbdff" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>

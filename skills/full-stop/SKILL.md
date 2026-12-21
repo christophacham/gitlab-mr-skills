@@ -15,7 +15,7 @@ request to stop work as a stop, even if it ends with “full stop”.
    the result. If ownership is unclear, permissions are missing or someone
    else controls the queue, stop immediately and warn about the merge risk.
 2. Follow the shared [full-send workflow](../full-send/SKILL.md) through
-   implementation, verification, Astra review, filing and monitoring only.
+   implementation, verification, loop review, filing and monitoring only.
    Repeat the no-merge check before each push and at handoff. Carry this
    mode on every wake, retry and delegation.
 3. Never merge, call a merge command, enqueue, enable automatic merging,
@@ -29,5 +29,5 @@ request to stop work as a stop, even if it ends with “full stop”.
 Use the [readiness checks](../babysit-mr/references/gitlab.md) on the
 latest commit. Stop watching before handing control back. State **ready for
 you to merge**, **awaiting human approval** or **blocked** and give the
-MR URL, SHA, evidence, Astra verdict, CI and next action. Confirm the MR
+MR URL, SHA, evidence, loop verdict, CI and next action. Confirm the MR
 is open with automatic merging off. Report an external merge accurately.
