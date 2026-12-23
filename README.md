@@ -73,7 +73,7 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [catch-up](skills/catch-up/SKILL.md) | Check whether a GitHub PR or GitLab MR is still needed and summarize the next decision. Read-only unless asked to drop or continue. |
 | [takeover](skills/takeover/SKILL.md) | Continue another contributor's work while preserving authorship and edits. |
 | [council](skills/council/SKILL.md) | Request a separate multi-provider review or design discussion. |
-| [delusional](skills/delusional/SKILL.md) | Generate 5 ambitious one-line challenges for a problem or codebase (ask for more if you want). |
+| [delusional](skills/delusional/SKILL.md) | Generate 5 short, exaggerated one-line prompts that push past incremental fixes toward structural leaps (ask for more if you want). |
 | [ambition](skills/ambition/SKILL.md) | Pursue an ambitious goal, question assumed limits and let evidence change the approach. |
 
 ### Bundled Anthropic skills
