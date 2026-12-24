@@ -88,7 +88,7 @@ class SkillFiles(unittest.TestCase):
                 self.assertRegex(frontmatter, r"(?m)^description:\s*\S")
 
     def test_groups_hold_skills(self):
-        self.assertEqual(len(SKILLS), 29)
+        self.assertEqual(len(SKILLS), 28)
         self.assertIn(ROOT / "skills/data/analyze/SKILL.md", SKILLS)
         self.assertIn(ROOT / "skills/frontend-design/frontend-design/SKILL.md", SKILLS)
         with patch.object(install, "find_skills", return_value=[Path("a/same"), Path("b/same")]):

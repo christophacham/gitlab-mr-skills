@@ -12,8 +12,6 @@ Give the agent a concrete task and a finish line.
 
 | Ask your agent | Where it stops |
 | --- | --- |
-| “$ambition How could our music app help a beginner write a song without a tutorial? Advice only.” | Ways to help someone get started, the tradeoffs and what you could learn from a first-time songwriter. |
-| “$ambition Make a million-row report update in under 100 ms after every edit. Design the first experiment.” | A small test for a misleading result and a plan to measure the full update. |
 | “Run Astra Loop on the export fix.” | A local review verdict with evidence and any unresolved issues. |
 | “Opus loop the export fix.” or “Mistral loop the export fix.” | The same loop with a Claude Opus or Mistral Flash reviewer. |
 | “Fix the empty CSV export. Full send with opus loop.” | The same merge, with Claude Opus approval required instead of Astra. |
@@ -74,7 +72,6 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 | [takeover](skills/takeover/SKILL.md) | Continue another contributor's work while preserving authorship and edits. |
 | [council](skills/council/SKILL.md) | Request a separate multi-provider review or design discussion. |
 | [delusional](skills/delusional/SKILL.md) | Generate 5 short, exaggerated one-line prompts that push past incremental fixes toward structural leaps (ask for more if you want). |
-| [ambition](skills/ambition/SKILL.md) | Pursue an ambitious goal, question assumed limits and let evidence change the approach. |
 
 ### Bundled Anthropic skills
 
@@ -87,18 +84,6 @@ These skills come from Anthropic's Claude plugins. Each plugin has its own folde
 | [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) 1.1.1 | [frontend-design](skills/frontend-design/frontend-design/SKILL.md) |
 
 The data skills use `~~category` placeholders, such as `~~data warehouse`, for whichever MCP server you connect. The plugin's preconfigured MCP servers are not included.
-
-### Pursuing an ambitious idea
-
-> Our ambitions are unlimited. Our claims are constrained by evidence.
-
-Use `$delusional` to explore possibilities, then give `$ambition` one idea to pursue. You can also start directly with a goal.
-
-**Writing a first song.** A beginner might finish a song in seconds with a generator and still feel they wrote none of it. If creative ownership matters, ask which parts they feel they shaped and what they would like to change. Their answers could point toward different kinds of help, from suggesting a first chord to making it easier to try out a melody.
-
-**Updating a million-row report.** Suppose an incremental update looks fast because it leaves a cached subtotal unchanged. Move one row between two groups without changing its value. The grand total stays correct even if both subtotals are wrong.
-
-Start with two rows. Calculate both expected subtotals by hand and check that the comparison catches a deliberately stale result. Then compare the incremental update with a full rebuild. A mismatch disproves correctness for that edit. A match still leaves the 100 ms target **unverified** until you measure the full workload through the visible update.
 
 ### Two MRs, one fast-forward target
 
