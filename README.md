@@ -48,20 +48,20 @@ To update, review upstream changes, run `git pull --ff-only` in this clone and r
 
 ### Before shipping
 
-- **GitLab access.** Use your host's GitLab tools or authenticate [GitLab CLI](https://docs.gitlab.com/cli/) with `glab auth login` for the target host. Confirm the project and source branch, especially for forks.
-- **Reviewer.** The shipping workflow requires a delegate that can actually run its review loop's model (GPT Astra by default, or another model you ask for). If unavailable, shipping stops and reports the missing reviewer.
+- **Forge access.** Use your host's PR/MR tools or authenticate [GitHub CLI](https://cli.github.com/) (`gh auth login`) or [GitLab CLI](https://docs.gitlab.com/cli/) (`glab auth login`) for the target host. Confirm the repository and source branch, especially for forks.
+- **Reviewer.** The shipping workflow requires a delegate that can run `astra-loop`'s model (GPT Astra by default, or another model you ask for) on any enabled provider. If no enabled route can run it, shipping stops and reports the missing reviewer.
 - **Project rules.** Keep build limits, test commands and deployment permissions in project instructions. The agent checks the actual target and pipeline. A production rollout requires explicit authorization even if merging triggers it automatically.
 
 ## How the skills fit together
 
 | Skill | Responsibility |
 | --- | --- |
-| [full-send](skills/full-send/SKILL.md) | Implement, prove, review, file, monitor and merge (or hand back unmerged in `full stop` mode). |
-| [astra-loop](skills/astra-loop/SKILL.md) | One read-only reviewer per round (GPT Astra by default). The owner verifies findings and applies scoped fixes. Three rounds by default, up to five in specified cases. |
-| [file-mr](skills/file-mr/SKILL.md) | Reuse or create an MR with the problem, solution and verification evidence. |
-| [babysit-mr](skills/babysit-mr/SKILL.md) | Check the current MR pipeline, feedback and target movement. Repair only within the requested scope. |
+| [full-send](skills/full-send/SKILL.md) | Implement, prove, review, file, monitor and merge on GitHub or GitLab (or hand back unmerged in `full stop` mode). |
+| [astra-loop](skills/astra-loop/SKILL.md) | One read-only reviewer per round (GPT Astra by default, any enabled provider). Fix root causes cleanly, dispute bad findings with evidence, up to 3–5 rounds. |
+| [file-mr](skills/file-mr/SKILL.md) | Reuse or create a GitHub PR or GitLab MR with the problem, solution and verification evidence. |
+| [babysit-mr](skills/babysit-mr/SKILL.md) | Check current PR/MR CI, feedback and target movement on GitHub or GitLab. Repair only within the requested scope. |
 | [modernize](skills/modernize/SKILL.md) | Check whether an older PR or MR still fits, then rebase with a lease when authorized. Works on GitHub and GitLab. |
-| [land](skills/land/SKILL.md) | Coordinate the order, recheck current commits and confirm each authorized merge. |
+| [land](skills/land/SKILL.md) | Coordinate the order, recheck current commits and confirm each authorized merge on GitHub or GitLab. |
 | [leaving-mr-comments](skills/leaving-mr-comments/SKILL.md) | Reply in the correct GitHub review thread or GitLab discussion with evidence when a comment is requested. |
 | [catch-up](skills/catch-up/SKILL.md) | Check whether a GitHub PR or GitLab MR is still needed, summarize the next decision, or take over existing work while preserving authorship. Read-only unless asked to drop, continue or take over. |
 | [council](skills/council/SKILL.md) | Request a separate multi-provider review or design discussion. |
