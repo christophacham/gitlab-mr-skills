@@ -16,15 +16,15 @@
           "label": "Worktree",
           "sub": "Implement and test",
           "note": "Isolate changes and capture direct evidence.",
-          "ref": "skills/full-send/SKILL.md:15-34"
+          "ref": "skills/full-send/SKILL.md:26-45"
         },
         {
           "id": "astra",
           "col": 1,
           "row": 0,
           "kind": "focal",
-          "label": "review loop",
-          "sub": "Astra, Opus or Mistral Flash",
+          "label": "astra-loop",
+          "sub": "GPT Astra by default",
           "note": "One reviewer, up to three rounds by default. Shipping needs approval.",
           "ref": "skills/astra-loop/SKILL.md:14-27"
         },
@@ -70,10 +70,10 @@
           "id": "stop",
           "col": 0,
           "row": 2,
-          "label": "full-stop",
+          "label": "full stop",
           "sub": "Leave open for you",
           "note": "Keep automatic merging off and report the final checks.",
-          "ref": "skills/full-stop/SKILL.md:29-33"
+          "ref": "skills/full-send/SKILL.md:11-22"
         },
         {
           "id": "check",
@@ -93,7 +93,7 @@
           "label": "full-send + land",
           "sub": "Merge and verify target",
           "note": "Respect the requested order. Check the target before the next MR.",
-          "ref": "skills/land/SKILL.md:37-67"
+          "ref": "skills/land/SKILL.md:37-65"
         }
       ],
       "edges": [
@@ -101,13 +101,13 @@
           "from": "work",
           "to": "astra",
           "label": "diff",
-          "ref": "skills/full-send/SKILL.md:30-44"
+          "ref": "skills/full-send/SKILL.md:41-54"
         },
         {
           "from": "astra",
           "to": "file",
           "label": "approved",
-          "ref": "skills/full-send/SKILL.md:37-47"
+          "ref": "skills/full-send/SKILL.md:48-57"
         },
         {
           "from": "file",
@@ -126,32 +126,32 @@
           "from": "watch",
           "to": "astra",
           "label": "fixes",
-          "ref": "skills/babysit-mr/SKILL.md:36-42"
+          "ref": "skills/babysit-mr/SKILL.md:36-40"
         },
         {
           "from": "watch",
           "to": "update",
           "both": true,
           "label": "if stale",
-          "ref": "skills/babysit-mr/SKILL.md:41-42"
+          "ref": "skills/babysit-mr/SKILL.md:39-40"
         },
         {
           "from": "watch",
           "to": "check",
           "label": "verify",
-          "ref": "skills/babysit-mr/SKILL.md:43-45"
+          "ref": "skills/babysit-mr/SKILL.md:41-43"
         },
         {
           "from": "check",
           "to": "stop",
           "label": "handoff",
-          "ref": "skills/full-stop/SKILL.md:29-33"
+          "ref": "skills/full-send/SKILL.md:62-64"
         },
         {
           "from": "check",
           "to": "merge",
           "label": "authorized",
-          "ref": "skills/land/SKILL.md:55-67"
+          "ref": "skills/land/SKILL.md:53-65"
         }
       ]
     },
@@ -216,20 +216,20 @@
           "from": "owner",
           "to": "gl",
           "label": "Recheck A and its pipeline",
-          "ref": "skills/land/SKILL.md:50-54"
+          "ref": "skills/land/SKILL.md:48-52"
         },
         {
           "from": "owner",
           "to": "gl",
           "label": "Merge A by verified SHA",
-          "ref": "skills/land/SKILL.md:55-60"
+          "ref": "skills/land/SKILL.md:53-58"
         },
         {
           "from": "gl",
           "to": "owner",
           "kind": "return",
           "label": "Confirm the target advanced",
-          "ref": "skills/land/SKILL.md:61-67"
+          "ref": "skills/land/SKILL.md:59-65"
         },
         {
           "from": "owner",
@@ -241,7 +241,7 @@
           "from": "b",
           "to": "b",
           "label": "Compare patches and recheck changed behavior with the loop",
-          "ref": "skills/land/SKILL.md:39-49"
+          "ref": "skills/land/SKILL.md:39-47"
         },
         {
           "from": "b",

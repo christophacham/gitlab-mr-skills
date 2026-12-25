@@ -9,8 +9,8 @@
 <text x="146" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">Worktree</text>
 <text x="146" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Implement and test</text>
 <rect x="364" y="29" width="232" height="86" rx="12" fill="#172f51" stroke="#8bbdff" stroke-width="1.6"/>
-<text x="480" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#8bbdff">review loop</text>
-<text x="480" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Astra, Opus or Mistral Flash</text>
+<text x="480" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#8bbdff">astra-loop</text>
+<text x="480" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">GPT Astra by default</text>
 <rect x="698" y="29" width="232" height="86" rx="12" fill="#18253a" stroke="#465c79" stroke-width="1.6"/>
 <text x="814" y="67" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">file-mr</text>
 <text x="814" y="93" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Push and open or update</text>
@@ -24,7 +24,7 @@
 <text x="814" y="217" text-anchor="middle" font-size="20" font-weight="650" fill="#cec0ff">GitLab CI</text>
 <text x="814" y="243" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Run the MR pipeline</text>
 <rect x="30" y="329" width="232" height="86" rx="12" fill="#18253a" stroke="#465c79" stroke-width="1.6"/>
-<text x="146" y="367" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">full-stop</text>
+<text x="146" y="367" text-anchor="middle" font-size="20" font-weight="650" fill="#eff5ff">full stop</text>
 <text x="146" y="393" text-anchor="middle" font-size="16" font-weight="400" fill="#b8c9e1">Leave open for you</text>
 <rect x="364" y="329" width="232" height="86" rx="12" fill="#103536" stroke="#6ce6c3" stroke-width="1.6"/>
 <text x="480" y="367" text-anchor="middle" font-size="20" font-weight="650" fill="#6ce6c3">Final checks</text>

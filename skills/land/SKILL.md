@@ -40,12 +40,10 @@ report the overlap and resolve it first.
    Compare the patch before and after. Recheck affected behavior and confirm
    the new pipeline. Preserve the previous review only for a demonstrably
    equivalent change with unchanged assumptions.
-2. Require approval covering current behavior from the selected review loop:
-   [astra-loop](../astra-loop/SKILL.md) by default, or
-   [opus-loop](../opus-loop/SKILL.md) or
-   [mistral-loop](../mistral-loop/SKILL.md) when the user asks
-   for that loop. Obtain it now if missing or invalidated. Ask the same loop
-   for a focused recheck after conflict fixes or material changes. Never infer
+2. Require approval covering current behavior from
+   [astra-loop](../astra-loop/SKILL.md) (using the requested reviewer model,
+   or GPT Astra by default). Obtain it now if missing or invalidated. Ask for
+   a focused recheck after conflict fixes or material changes. Never infer
    approval from exhausted rounds, successful CI or an MR description alone.
 3. Use [babysit-mr](../babysit-mr/SKILL.md) and its
    [readiness checks](../babysit-mr/references/gitlab.md).
