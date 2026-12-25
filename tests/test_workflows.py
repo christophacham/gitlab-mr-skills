@@ -88,8 +88,7 @@ class SkillFiles(unittest.TestCase):
                 self.assertRegex(frontmatter, r"(?m)^description:\s*\S")
 
     def test_groups_hold_skills(self):
-        self.assertEqual(len(SKILLS), 28)
-        self.assertIn(ROOT / "skills/data/analyze/SKILL.md", SKILLS)
+        self.assertEqual(len(SKILLS), 11)
         self.assertIn(ROOT / "skills/frontend-design/frontend-design/SKILL.md", SKILLS)
         with patch.object(install, "find_skills", return_value=[Path("a/same"), Path("b/same")]):
             with self.assertRaisesRegex(ValueError, "same"):
@@ -123,25 +122,57 @@ class Installation(unittest.TestCase):
         self.assertEqual(p.returncode, 0 if ok else 1, p.stderr)
         return p.stdout
 
-    def test_clean_home_and_rerun(self):
-        self.install("--dry-run")
+    def test_skips_missing_harnesses_and_prunes_removed_skills(self):
+        # Empty home creates nothing unless --client is passed.
+        self.assertIn("0 links updated", self.install())
         self.assertEqual(list(self.home.iterdir()), [])
-        self.install()
-        for root in [".codex", ".claude", ".gemini/config", ".copilot", ".vibe", ".pi/agent"]:
+
+        # Present harnesses get all skills; missing .claude is not recreated.
+        present = [".codex", ".gemini", ".copilot", ".vibe", ".pi/agent"]
+        for root in present:
+            (self.home / root).mkdir(parents=True)
+
+        # Seed a stale link into this repo and an unrelated external link.
+        codex_skills = self.home / ".codex/skills"
+        codex_skills.mkdir(parents=True)
+        stale = codex_skills / "old-removed-skill"
+        stale.symlink_to(ROOT / "skills/old-removed-skill", target_is_directory=True)
+        external_target = self.home / "external-skill"
+        external_target.mkdir()
+        external = codex_skills / "external-skill"
+        external.symlink_to(external_target, target_is_directory=True)
+
+        self.install("--dry-run")
+        self.assertTrue(stale.is_symlink())
+
+        out = self.install()
+        self.assertIn("remove ", out)
+        self.assertFalse(stale.exists() or stale.is_symlink())
+        self.assertTrue(external.is_symlink())
+        self.assertFalse((self.home / ".claude").exists())
+
+        for skills_dir in [".codex/skills", ".gemini/config/skills", ".copilot/skills",
+                           ".vibe/skills", ".pi/agent/skills"]:
             for skill in self.skills:
-                link = self.home / root / "skills" / skill.parent.name
+                link = self.home / skills_dir / skill.parent.name
                 self.assertTrue(link.is_symlink())
                 self.assertTrue((link / "SKILL.md").samefile(skill))
-            self.assertFalse((self.home / root / "skills/data").exists())
-            self.assertFalse((self.home / root / "skills/mcp-server-dev").exists())
         self.assertIn("0 links updated", self.install())
+
+    def test_explicit_client_creates_missing_root(self):
+        self.install("--client", "claude")
+        for skill in self.skills:
+            link = self.home / ".claude/skills" / skill.parent.name
+            self.assertTrue(link.is_symlink())
+            self.assertTrue((link / "SKILL.md").samefile(skill))
+        self.assertFalse((self.home / ".codex").exists())
 
     def test_replace_only_links(self):
         folder = self.home / ".claude/skills"
         folder.mkdir(parents=True)
         link = folder / "council"
         link.symlink_to("../../previous")
-        self.install(ok=False)
+        self.install("--client", "claude", ok=False)
         self.assertFalse((self.home / ".codex").exists())
         self.install("--replace-links", "--client", "claude")
         self.assertTrue(link.samefile(ROOT / "skills/council"))
